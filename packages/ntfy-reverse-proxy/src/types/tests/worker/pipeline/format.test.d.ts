@@ -54,6 +54,8 @@ export type Tests_Worker_Pipeline_Format_Format_AppendsVisitorInfoWhenEnabled_Re
 
 export type Tests_Worker_Pipeline_Format_Format_DoesNotIncludeVisitorInfoWhenDisabled_Result = Shared_NtfyMessage & {};
 
+export type Tests_Worker_Pipeline_Format_Format_FillsUnknownVisitorDetailsAndKeepsPlainTextBodiesUnbolded_Result = Shared_NtfyMessage;
+
 export type Tests_Worker_Pipeline_Format_Format_MapsOptionalNotificationFieldsToHeaders_NotificationTitle = string;
 
 export type Tests_Worker_Pipeline_Format_Format_MapsOptionalNotificationFieldsToHeaders_NotificationBody = string;
@@ -86,6 +88,10 @@ export type Tests_Worker_Pipeline_Format_Format_OmitsUndefinedOptionalHeaders_Re
 
 export type Tests_Worker_Pipeline_Format_Format_OmitsUndefinedOptionalHeaders_Headers = Record<string, string>;
 
+export type Tests_Worker_Pipeline_Format_Format_PassesAttachmentDetailsThroughAndLeavesOutFieldsThatWereNotSet_Result = Shared_NtfyMessage;
+
 export type Tests_Worker_Pipeline_Format_Format_ReturnsFormattedBodyAndNtfyHeaders_Result = Shared_NtfyMessage & {};
 
 export type Tests_Worker_Pipeline_Format_Format_ReturnsFormattedBodyAndNtfyHeaders_Headers = Record<string, string>;
+
+export type Tests_Worker_Pipeline_Format_Format_SkipsVisitorInfoWhenTheRequestHasNoLocationDetails_Result = Shared_NtfyMessage;

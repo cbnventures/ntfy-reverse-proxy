@@ -13,6 +13,9 @@ import type {
   Tests_Worker_Landing_Page_LandingPage_MasksTheSecretPathInDebugOutput_DebugConfig,
   Tests_Worker_Landing_Page_LandingPage_MasksTheSecretPathInDebugOutput_Html,
   Tests_Worker_Landing_Page_LandingPage_MasksTheSecretPathInDebugOutput_Response,
+  Tests_Worker_Landing_Page_LandingPage_MasksTheTokenSessionErrorTopicAndAllowedSenderOfEveryContext_DebugConfig,
+  Tests_Worker_Landing_Page_LandingPage_MasksTheTokenSessionErrorTopicAndAllowedSenderOfEveryContext_Html,
+  Tests_Worker_Landing_Page_LandingPage_MasksTheTokenSessionErrorTopicAndAllowedSenderOfEveryContext_Response,
   Tests_Worker_Landing_Page_LandingPage_ReturnsHTMLWithBranding_ContentType,
   Tests_Worker_Landing_Page_LandingPage_ReturnsHTMLWithBranding_Html,
   Tests_Worker_Landing_Page_LandingPage_ReturnsHTMLWithBranding_Response,
@@ -236,6 +239,80 @@ describe('landingPage', () => {
     expect(idIndex).toBeLessThan(nameIndex);
 
     expect(nameIndex).toBeLessThan(typeIndex);
+
+    return;
+  });
+
+  it('masks the token, session, error topic, and allowed sender of every context', async () => {
+    const debugConfig: Tests_Worker_Landing_Page_LandingPage_MasksTheTokenSessionErrorTopicAndAllowedSenderOfEveryContext_DebugConfig = {
+      settings: {
+        worker_name: 'test-worker',
+        base_domain: 'ntfy.example.com',
+        show_response_output: true,
+      },
+      servers: mockConfig['servers'],
+      contexts: [
+        {
+          id: 'tokenctx',
+          name: 'token-webhook',
+          type: 'http',
+          interpreter: 'plain-text',
+          topic: 'token-alerts',
+          error_topic: 'private-error-topic',
+          error_events: ['authentication'],
+          mode: 'send-once',
+          show_visitor_info: false,
+          primary_server: 'alpha',
+          servers: ['alpha'],
+          token: 'context-bearer-value',
+        },
+        {
+          id: 'sessionctx',
+          name: 'session-webhook',
+          type: 'http',
+          interpreter: 'plain-text',
+          topic: 'session-alerts',
+          mode: 'send-once',
+          show_visitor_info: false,
+          primary_server: 'alpha',
+          servers: ['alpha'],
+          session: {
+            secret: 'session-signing-secret-that-is-long-enough',
+          },
+        },
+        {
+          id: 'mailctx',
+          name: 'nas-mail',
+          type: 'email',
+          interpreter: 'synology',
+          topic: 'nas-alerts',
+          mode: 'send-once',
+          show_visitor_info: false,
+          primary_server: 'alpha',
+          servers: ['alpha'],
+          allowed_from: 'nas@trusted.example.com',
+        },
+      ],
+    };
+
+    const response: Tests_Worker_Landing_Page_LandingPage_MasksTheTokenSessionErrorTopicAndAllowedSenderOfEveryContext_Response = landingPage(debugConfig);
+    const html: Tests_Worker_Landing_Page_LandingPage_MasksTheTokenSessionErrorTopicAndAllowedSenderOfEveryContext_Html = await response.text();
+
+    expect(html).toContain('&quot;error_events&quot;');
+
+    expect(html).toContain('&quot;allowed_from&quot;: &quot;***&quot;');
+
+    expect(html).toContain('&quot;session&quot;: &quot;***&quot;');
+
+    expect(html).toContain('&quot;token&quot;: &quot;***&quot;');
+
+    expect(html).not.toContain('context-bearer-value');
+
+    expect(html).not.toContain('session-signing-secret-that-is-long-enough');
+
+    expect(html).not.toContain('private-error-topic');
+
+    expect(html).not.toContain('nas@trusted.example.com');
 
     return;
   });

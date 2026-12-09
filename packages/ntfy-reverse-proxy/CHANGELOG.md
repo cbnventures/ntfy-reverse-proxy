@@ -1,5 +1,10 @@
 # ntfy-reverse-proxy
 
+## 2.6.3 - 2026-12-09
+
+### UPDATED
+- Nova 0.61.1, which points the support request form at the `SPONSOR_EXEMPT` file for heavy contributors and refreshes GitHub workflows, ignore rules, and repository conventions.
+
 ## 2.6.2 - 2026-11-27
 
 ### FIXED

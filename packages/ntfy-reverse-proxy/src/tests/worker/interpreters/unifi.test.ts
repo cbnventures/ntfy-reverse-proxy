@@ -6,9 +6,15 @@ import type {
   Tests_Worker_Interpreters_Unifi_UnifiInterpreter_AddsApDeviceTag_Result,
   Tests_Worker_Interpreters_Unifi_UnifiInterpreter_AddsGatewayTagForWANEvents_Result,
   Tests_Worker_Interpreters_Unifi_UnifiInterpreter_AddsUnifiTag_Result,
+  Tests_Worker_Interpreters_Unifi_UnifiInterpreter_DecodesABinaryBody_Encoded,
+  Tests_Worker_Interpreters_Unifi_UnifiInterpreter_DecodesABinaryBody_Result,
   Tests_Worker_Interpreters_Unifi_UnifiInterpreter_EnablesMarkdown_Result,
   Tests_Worker_Interpreters_Unifi_UnifiInterpreter_ExtractsEventFromSubject_Result,
+  Tests_Worker_Interpreters_Unifi_UnifiInterpreter_FallsBackToTheWholePayloadAndKeepsAPrefixOnlySubject_Result,
+  Tests_Worker_Interpreters_Unifi_UnifiInterpreter_FormatsTheAlertDeviceTimeAndDeviceLinkFromTheEmailBody_Result,
   Tests_Worker_Interpreters_Unifi_UnifiInterpreter_HandlesStringInputAsFallback_Result,
+  Tests_Worker_Interpreters_Unifi_UnifiInterpreter_LeavesOutADeviceLinkThatCannotBeParsed_Result,
+  Tests_Worker_Interpreters_Unifi_UnifiInterpreter_ListsDeviceDetailsWithoutAnAlertLine_Result,
   Tests_Worker_Interpreters_Unifi_UnifiInterpreter_MapsDisconnectToHighPriority_Result,
   Tests_Worker_Interpreters_Unifi_UnifiInterpreter_MapsReconnectToLowPriority_Result,
   Tests_Worker_Interpreters_Unifi_UnifiInterpreter_MapsSecurityEventsToHighestPriority_Result,
@@ -175,6 +181,137 @@ describe('unifiInterpreter', () => {
     });
 
     expect(result['notification']['priority']).toBe(5);
+
+    return;
+  });
+
+  /**
+   * Tests - Worker - Interpreters - Unifi.
+   *
+   * @since 2.6.3
+   */
+  it('formats the alert, device, time, and device link from the email body', () => {
+    const result: Tests_Worker_Interpreters_Unifi_UnifiInterpreter_FormatsTheAlertDeviceTimeAndDeviceLinkFromTheEmailBody_Result = unifiInterpreter({
+      subject: '[UniFi Network] Port Down',
+      textBody: [
+        'Alert - Switch Port 4 link lost',
+        'Device Name: USW-Office',
+        'Time: 11/30/2026 10:00 PM',
+        'Device url: https://unifi.example.com/device/abc',
+      ].join('\n'),
+    });
+
+    expect(result['notification']).toEqual({
+      title: 'Port Down',
+      body: [
+        'Switch Port 4 link lost',
+        '',
+        '**Device:** USW-Office',
+        '**Time:** 11/30/2026 10:00 PM',
+      ].join('\n'),
+      priority: 4,
+      tags: [
+        'unifi',
+        'switch',
+        'warning',
+      ],
+      markdown: true,
+      actions: 'view, Open UniFi, https://unifi.example.com/device/abc, clear=true',
+    });
+
+    return;
+  });
+
+  /**
+   * Tests - Worker - Interpreters - Unifi.
+   *
+   * @since 2.6.3
+   */
+  it('lists device details without an alert line', () => {
+    const result: Tests_Worker_Interpreters_Unifi_UnifiInterpreter_ListsDeviceDetailsWithoutAnAlertLine_Result = unifiInterpreter({
+      textBody: [
+        'Device Name: U7-Pro',
+        'Time: 10:00',
+      ].join('\n'),
+    });
+
+    expect(result['notification']).toEqual({
+      title: 'UniFi',
+      body: [
+        '**Device:** U7-Pro',
+        '**Time:** 10:00',
+      ].join('\n'),
+      priority: 3,
+      tags: [
+        'unifi',
+        'bell',
+      ],
+      markdown: true,
+    });
+
+    return;
+  });
+
+  /**
+   * Tests - Worker - Interpreters - Unifi.
+   *
+   * @since 2.6.3
+   */
+  it('falls back to the whole payload and keeps a prefix-only subject', () => {
+    const result: Tests_Worker_Interpreters_Unifi_UnifiInterpreter_FallsBackToTheWholePayloadAndKeepsAPrefixOnlySubject_Result = unifiInterpreter({
+      subject: '[UniFi Network]',
+    });
+
+    expect(result['notification']['title']).toBe('[UniFi Network]');
+
+    expect(result['notification']['body']).toBe('{"subject":"[UniFi Network]"}');
+
+    expect(result['notification']['actions']).toBeUndefined();
+
+    return;
+  });
+
+  /**
+   * Tests - Worker - Interpreters - Unifi.
+   *
+   * @since 2.6.3
+   */
+  it('decodes a binary body', () => {
+    const encoded: Tests_Worker_Interpreters_Unifi_UnifiInterpreter_DecodesABinaryBody_Encoded = new TextEncoder().encode('Gateway WAN restored');
+    const result: Tests_Worker_Interpreters_Unifi_UnifiInterpreter_DecodesABinaryBody_Result = unifiInterpreter(encoded.buffer);
+
+    expect(result['notification']).toEqual({
+      title: 'UniFi',
+      body: 'Gateway WAN restored',
+      priority: 2,
+      tags: [
+        'unifi',
+        'gateway',
+        'white_check_mark',
+      ],
+      markdown: true,
+    });
+
+    return;
+  });
+
+  /**
+   * Tests - Worker - Interpreters - Unifi.
+   *
+   * @since 2.6.3
+   */
+  it('leaves out a device link that cannot be parsed', () => {
+    const result: Tests_Worker_Interpreters_Unifi_UnifiInterpreter_LeavesOutADeviceLinkThatCannotBeParsed_Result = unifiInterpreter({
+      subject: '[UniFi Network] Notice',
+      textBody: [
+        'Alert - Firmware ready',
+        'Device url: http://[unifi',
+      ].join('\n'),
+    });
+
+    expect(result['notification']['body']).toBe('Firmware ready');
+
+    expect(result['notification']['actions']).toBeUndefined();
 
     return;
   });

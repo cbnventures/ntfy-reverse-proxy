@@ -120,6 +120,17 @@ export type Tests_Worker_Index_HandleEmail_AcceptsEmailFromAuthorizedSender_Mock
 export type Tests_Worker_Index_HandleEmail_AcceptsEmailFromAuthorizedSender_RawEmail = string;
 
 /**
+ * Tests - Worker - Index - Handle Email - Accepts The Email Without Throwing When Delivery Fails.
+ *
+ * @since 2.6.3
+ */
+export type Tests_Worker_Index_HandleEmail_AcceptsTheEmailWithoutThrowingWhenDeliveryFails_FailingOutbox = Worker_Pipeline_Deliver_Namespace & {};
+
+export type Tests_Worker_Index_HandleEmail_AcceptsTheEmailWithoutThrowingWhenDeliveryFails_InfoSpy = ReturnType<typeof vi['spyOn']>;
+
+export type Tests_Worker_Index_HandleEmail_AcceptsTheEmailWithoutThrowingWhenDeliveryFails_RawEmail = string;
+
+/**
  * Tests - Worker - Index - Handle Email - Allows Email When No Allowed From Is Configured.
  *
  * @since 2.0.0
@@ -145,6 +156,32 @@ export type Tests_Worker_Index_HandleEmail_ProcessesAValidEmailThroughThePipelin
 export type Tests_Worker_Index_HandleEmail_RejectsEmailFromUnauthorizedSender_MockFetch = ReturnType<typeof vi['fn']>;
 
 export type Tests_Worker_Index_HandleEmail_RejectsEmailFromUnauthorizedSender_RawEmail = string;
+
+/**
+ * Tests - Worker - Index - Handle Email - Reports An Interpreter Failure To The Error Topic Without Sending The Email.
+ *
+ * @since 2.6.3
+ */
+export type Tests_Worker_Index_HandleEmail_ReportsAnInterpreterFailureToTheErrorTopicWithoutSendingTheEmail_MockFetch = ReturnType<typeof vi['fn']>;
+
+export type Tests_Worker_Index_HandleEmail_ReportsAnInterpreterFailureToTheErrorTopicWithoutSendingTheEmail_Config = Lib_Schema_ConfigSchema & {};
+
+export type Tests_Worker_Index_HandleEmail_ReportsAnInterpreterFailureToTheErrorTopicWithoutSendingTheEmail_RawEmail = string;
+
+export type Tests_Worker_Index_HandleEmail_ReportsAnInterpreterFailureToTheErrorTopicWithoutSendingTheEmail_CalledUrls = string[];
+
+/**
+ * Tests - Worker - Index - Handle Email - Reports A Rejected Sender To The Error Topic.
+ *
+ * @since 2.6.3
+ */
+export type Tests_Worker_Index_HandleEmail_ReportsARejectedSenderToTheErrorTopic_MockFetch = ReturnType<typeof vi['fn']>;
+
+export type Tests_Worker_Index_HandleEmail_ReportsARejectedSenderToTheErrorTopic_Config = Lib_Schema_ConfigSchema & {};
+
+export type Tests_Worker_Index_HandleEmail_ReportsARejectedSenderToTheErrorTopic_RawEmail = string;
+
+export type Tests_Worker_Index_HandleEmail_ReportsARejectedSenderToTheErrorTopic_CalledUrls = string[];
 
 /**
  * Tests - Worker - Index - Handle Email - Silently Ignores Emails With No Matching Context.
@@ -225,6 +262,34 @@ export type Tests_Worker_Index_HandleRequest_AnswersAWrongSecretPathExactlyLikeA
 export type Tests_Worker_Index_HandleRequest_AnswersAWrongSecretPathExactlyLikeAnUnknownHostWithoutNotifying_Bodies = string[];
 
 /**
+ * Tests - Worker - Index - Handle Request - Answers Ignored When The Interpreter Skips The Payload.
+ *
+ * @since 2.6.3
+ */
+export type Tests_Worker_Index_HandleRequest_AnswersIgnoredWhenTheInterpreterSkipsThePayload_MockFetch = ReturnType<typeof vi['fn']>;
+
+export type Tests_Worker_Index_HandleRequest_AnswersIgnoredWhenTheInterpreterSkipsThePayload_Config = Lib_Schema_ConfigSchema & {};
+
+export type Tests_Worker_Index_HandleRequest_AnswersIgnoredWhenTheInterpreterSkipsThePayload_Request = Request;
+
+export type Tests_Worker_Index_HandleRequest_AnswersIgnoredWhenTheInterpreterSkipsThePayload_Response = Response;
+
+export type Tests_Worker_Index_HandleRequest_AnswersIgnoredWhenTheInterpreterSkipsThePayload_Body = Record<string, unknown>;
+
+/**
+ * Tests - Worker - Index - Handle Request - Hides The Internal Error Message Unless Response Output Is Turned On.
+ *
+ * @since 2.6.3
+ */
+export type Tests_Worker_Index_HandleRequest_HidesTheInternalErrorMessageUnlessResponseOutputIsTurnedOn_FailingOutbox = Worker_Pipeline_Deliver_Namespace & {};
+
+export type Tests_Worker_Index_HandleRequest_HidesTheInternalErrorMessageUnlessResponseOutputIsTurnedOn_VerboseConfig = Lib_Schema_ConfigSchema & {};
+
+export type Tests_Worker_Index_HandleRequest_HidesTheInternalErrorMessageUnlessResponseOutputIsTurnedOn_QuietResponse = Response;
+
+export type Tests_Worker_Index_HandleRequest_HidesTheInternalErrorMessageUnlessResponseOutputIsTurnedOn_VerboseResponse = Response;
+
+/**
  * Tests - Worker - Index - Handle Request - Ignores The Context Header Outside Localhost.
  *
  * @since 2.3.0
@@ -241,6 +306,25 @@ export type Tests_Worker_Index_HandleRequest_IgnoresTheContextHeaderOutsideLocal
 export type Tests_Worker_Index_HandleRequest_KeepsEveryPathOpenForAContextWithoutASecretPath_Request = Request;
 
 export type Tests_Worker_Index_HandleRequest_KeepsEveryPathOpenForAContextWithoutASecretPath_Response = Response;
+
+/**
+ * Tests - Worker - Index - Handle Request - Masks The Authorization Header In Interpretation Error Reports.
+ *
+ * @since 2.6.3
+ */
+export type Tests_Worker_Index_HandleRequest_MasksTheAuthorizationHeaderInInterpretationErrorReports_MockFetch = ReturnType<typeof vi['fn']>;
+
+export type Tests_Worker_Index_HandleRequest_MasksTheAuthorizationHeaderInInterpretationErrorReports_Config = Lib_Schema_ConfigSchema & {};
+
+export type Tests_Worker_Index_HandleRequest_MasksTheAuthorizationHeaderInInterpretationErrorReports_Request = Request;
+
+export type Tests_Worker_Index_HandleRequest_MasksTheAuthorizationHeaderInInterpretationErrorReports_Response = Response;
+
+export type Tests_Worker_Index_HandleRequest_MasksTheAuthorizationHeaderInInterpretationErrorReports_AttachmentInit = RequestInit;
+
+export type Tests_Worker_Index_HandleRequest_MasksTheAuthorizationHeaderInInterpretationErrorReports_AttachmentText = string;
+
+export type Tests_Worker_Index_HandleRequest_MasksTheAuthorizationHeaderInInterpretationErrorReports_AttachmentBody = ArrayBuffer;
 
 /**
  * Tests - Worker - Index - Handle Request - Passes Through When No Token Configured.
@@ -329,6 +413,15 @@ export type Tests_Worker_Index_HandleRequest_RedactsTheSecretPathInInterpretatio
 export type Tests_Worker_Index_HandleRequest_RedactsTheSecretPathInInterpretationErrorAttachments_AttachmentBody = ArrayBuffer;
 
 /**
+ * Tests - Worker - Index - Handle Request - Redirects Plain Http Requests To Https.
+ *
+ * @since 2.6.3
+ */
+export type Tests_Worker_Index_HandleRequest_RedirectsPlainHttpRequestsToHttps_Request = Request;
+
+export type Tests_Worker_Index_HandleRequest_RedirectsPlainHttpRequestsToHttps_Response = Response;
+
+/**
  * Tests - Worker - Index - Handle Request - Rejects A Message Without A Session Token When Sessions Are On.
  *
  * @since 2.4.0
@@ -336,6 +429,17 @@ export type Tests_Worker_Index_HandleRequest_RedactsTheSecretPathInInterpretatio
 export type Tests_Worker_Index_HandleRequest_RejectsAMessageWithoutASessionTokenWhenSessionsAreOn_Request = Request;
 
 export type Tests_Worker_Index_HandleRequest_RejectsAMessageWithoutASessionTokenWhenSessionsAreOn_Response = Response;
+
+/**
+ * Tests - Worker - Index - Handle Request - Rejects An Empty Request Body As An Unknown Content Type.
+ *
+ * @since 2.6.3
+ */
+export type Tests_Worker_Index_HandleRequest_RejectsAnEmptyRequestBodyAsAnUnknownContentType_Request = Request;
+
+export type Tests_Worker_Index_HandleRequest_RejectsAnEmptyRequestBodyAsAnUnknownContentType_Response = Response;
+
+export type Tests_Worker_Index_HandleRequest_RejectsAnEmptyRequestBodyAsAnUnknownContentType_Body = Record<string, unknown>;
 
 /**
  * Tests - Worker - Index - Handle Request - Returns 403 With No Authorization Header When Token Required.

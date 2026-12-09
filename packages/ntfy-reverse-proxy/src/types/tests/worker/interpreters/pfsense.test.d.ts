@@ -29,6 +29,17 @@ export type Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_AddsPfsenseTag_
 };
 
 /**
+ * Tests - Worker - Interpreters - Pfsense - Pfsense Interpreter - Decodes A Binary Body And Tags VPN DNS Certificate And Firewall Messages.
+ *
+ * @since 2.6.3
+ */
+export type Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_DecodesABinaryBodyAndTagsVpnDnsCertificateAndFirewallMessages_Result_Notification = Record<string, unknown>;
+
+export type Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_DecodesABinaryBodyAndTagsVpnDnsCertificateAndFirewallMessages_Result = {
+  notification: Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_DecodesABinaryBodyAndTagsVpnDnsCertificateAndFirewallMessages_Result_Notification;
+};
+
+/**
  * Tests - Worker - Interpreters - Pfsense - Pfsense Interpreter - Enables Markdown.
  *
  * @since 2.0.0
@@ -94,6 +105,17 @@ export type Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_HandlesStringIn
 };
 
 /**
+ * Tests - Worker - Interpreters - Pfsense - Pfsense Interpreter - Keeps The Default Title And Sends The Whole Payload When The Email Has No Text Body.
+ *
+ * @since 2.6.3
+ */
+export type Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_KeepsTheDefaultTitleAndSendsTheWholePayloadWhenTheEmailHasNoTextBody_Result_Notification = Record<string, unknown>;
+
+export type Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_KeepsTheDefaultTitleAndSendsTheWholePayloadWhenTheEmailHasNoTextBody_Result = {
+  notification: Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_KeepsTheDefaultTitleAndSendsTheWholePayloadWhenTheEmailHasNoTextBody_Result_Notification;
+};
+
+/**
  * Tests - Worker - Interpreters - Pfsense - Pfsense Interpreter - Maps Error Keyword To Priority 4.
  *
  * @since 2.0.0
@@ -152,6 +174,13 @@ export type Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_MapsPacketLossT
 export type Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_MapsPacketLossToPriority3_Result = {
   notification: Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_MapsPacketLossToPriority3_Result_Notification;
 };
+
+/**
+ * Tests - Worker - Interpreters - Pfsense - Pfsense Interpreter - Rates Bad Sectors Latency And Warnings By Keyword.
+ *
+ * @since 2.6.3
+ */
+export type Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_RatesBadSectorsLatencyAndWarningsByKeyword_Priorities = unknown[];
 
 /**
  * Tests - Worker - Interpreters - Pfsense - Pfsense Interpreter - Renders A Notification Without A Separator.

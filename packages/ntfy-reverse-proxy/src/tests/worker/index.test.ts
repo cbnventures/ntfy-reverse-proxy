@@ -33,12 +33,23 @@ import type {
   Tests_Worker_Index_Env,
   Tests_Worker_Index_HandleEmail_AcceptsEmailFromAuthorizedSender_MockFetch,
   Tests_Worker_Index_HandleEmail_AcceptsEmailFromAuthorizedSender_RawEmail,
+  Tests_Worker_Index_HandleEmail_AcceptsTheEmailWithoutThrowingWhenDeliveryFails_FailingOutbox,
+  Tests_Worker_Index_HandleEmail_AcceptsTheEmailWithoutThrowingWhenDeliveryFails_InfoSpy,
+  Tests_Worker_Index_HandleEmail_AcceptsTheEmailWithoutThrowingWhenDeliveryFails_RawEmail,
   Tests_Worker_Index_HandleEmail_AllowsEmailWhenNoAllowedFromIsConfigured_MockFetch,
   Tests_Worker_Index_HandleEmail_AllowsEmailWhenNoAllowedFromIsConfigured_RawEmail,
   Tests_Worker_Index_HandleEmail_ProcessesAValidEmailThroughThePipeline_MockFetch,
   Tests_Worker_Index_HandleEmail_ProcessesAValidEmailThroughThePipeline_RawEmail,
   Tests_Worker_Index_HandleEmail_RejectsEmailFromUnauthorizedSender_MockFetch,
   Tests_Worker_Index_HandleEmail_RejectsEmailFromUnauthorizedSender_RawEmail,
+  Tests_Worker_Index_HandleEmail_ReportsAnInterpreterFailureToTheErrorTopicWithoutSendingTheEmail_CalledUrls,
+  Tests_Worker_Index_HandleEmail_ReportsAnInterpreterFailureToTheErrorTopicWithoutSendingTheEmail_Config,
+  Tests_Worker_Index_HandleEmail_ReportsAnInterpreterFailureToTheErrorTopicWithoutSendingTheEmail_MockFetch,
+  Tests_Worker_Index_HandleEmail_ReportsAnInterpreterFailureToTheErrorTopicWithoutSendingTheEmail_RawEmail,
+  Tests_Worker_Index_HandleEmail_ReportsARejectedSenderToTheErrorTopic_CalledUrls,
+  Tests_Worker_Index_HandleEmail_ReportsARejectedSenderToTheErrorTopic_Config,
+  Tests_Worker_Index_HandleEmail_ReportsARejectedSenderToTheErrorTopic_MockFetch,
+  Tests_Worker_Index_HandleEmail_ReportsARejectedSenderToTheErrorTopic_RawEmail,
   Tests_Worker_Index_HandleEmail_SilentlyIgnoresEmailsWithNoMatchingContext_MockFetch,
   Tests_Worker_Index_HandleEmail_SilentlyIgnoresEmailsWithNoMatchingContext_RawEmail,
   Tests_Worker_Index_HandleEmail_SuppressesAuthErrorNotificationWhenEmailErrorEventsExcludesAuthentication_MockFetch,
@@ -63,10 +74,26 @@ import type {
   Tests_Worker_Index_HandleRequest_AnswersAWrongSecretPathExactlyLikeAnUnknownHostWithoutNotifying_NotFoundResponse,
   Tests_Worker_Index_HandleRequest_AnswersAWrongSecretPathExactlyLikeAnUnknownHostWithoutNotifying_Paths,
   Tests_Worker_Index_HandleRequest_AnswersAWrongSecretPathExactlyLikeAnUnknownHostWithoutNotifying_Responses,
+  Tests_Worker_Index_HandleRequest_AnswersIgnoredWhenTheInterpreterSkipsThePayload_Body,
+  Tests_Worker_Index_HandleRequest_AnswersIgnoredWhenTheInterpreterSkipsThePayload_Config,
+  Tests_Worker_Index_HandleRequest_AnswersIgnoredWhenTheInterpreterSkipsThePayload_MockFetch,
+  Tests_Worker_Index_HandleRequest_AnswersIgnoredWhenTheInterpreterSkipsThePayload_Request,
+  Tests_Worker_Index_HandleRequest_AnswersIgnoredWhenTheInterpreterSkipsThePayload_Response,
+  Tests_Worker_Index_HandleRequest_HidesTheInternalErrorMessageUnlessResponseOutputIsTurnedOn_FailingOutbox,
+  Tests_Worker_Index_HandleRequest_HidesTheInternalErrorMessageUnlessResponseOutputIsTurnedOn_QuietResponse,
+  Tests_Worker_Index_HandleRequest_HidesTheInternalErrorMessageUnlessResponseOutputIsTurnedOn_VerboseConfig,
+  Tests_Worker_Index_HandleRequest_HidesTheInternalErrorMessageUnlessResponseOutputIsTurnedOn_VerboseResponse,
   Tests_Worker_Index_HandleRequest_IgnoresTheContextHeaderOutsideLocalhost_Request,
   Tests_Worker_Index_HandleRequest_IgnoresTheContextHeaderOutsideLocalhost_Response,
   Tests_Worker_Index_HandleRequest_KeepsEveryPathOpenForAContextWithoutASecretPath_Request,
   Tests_Worker_Index_HandleRequest_KeepsEveryPathOpenForAContextWithoutASecretPath_Response,
+  Tests_Worker_Index_HandleRequest_MasksTheAuthorizationHeaderInInterpretationErrorReports_AttachmentBody,
+  Tests_Worker_Index_HandleRequest_MasksTheAuthorizationHeaderInInterpretationErrorReports_AttachmentInit,
+  Tests_Worker_Index_HandleRequest_MasksTheAuthorizationHeaderInInterpretationErrorReports_AttachmentText,
+  Tests_Worker_Index_HandleRequest_MasksTheAuthorizationHeaderInInterpretationErrorReports_Config,
+  Tests_Worker_Index_HandleRequest_MasksTheAuthorizationHeaderInInterpretationErrorReports_MockFetch,
+  Tests_Worker_Index_HandleRequest_MasksTheAuthorizationHeaderInInterpretationErrorReports_Request,
+  Tests_Worker_Index_HandleRequest_MasksTheAuthorizationHeaderInInterpretationErrorReports_Response,
   Tests_Worker_Index_HandleRequest_PassesThroughWhenNoTokenConfigured_Request,
   Tests_Worker_Index_HandleRequest_PassesThroughWhenNoTokenConfigured_Response,
   Tests_Worker_Index_HandleRequest_PreservesBinaryRequestBodiesAsAttachments_Bytes,
@@ -95,8 +122,13 @@ import type {
   Tests_Worker_Index_HandleRequest_RedactsTheSecretPathInInterpretationErrorAttachments_MockFetch,
   Tests_Worker_Index_HandleRequest_RedactsTheSecretPathInInterpretationErrorAttachments_Request,
   Tests_Worker_Index_HandleRequest_RedactsTheSecretPathInInterpretationErrorAttachments_Response,
+  Tests_Worker_Index_HandleRequest_RedirectsPlainHttpRequestsToHttps_Request,
+  Tests_Worker_Index_HandleRequest_RedirectsPlainHttpRequestsToHttps_Response,
   Tests_Worker_Index_HandleRequest_RejectsAMessageWithoutASessionTokenWhenSessionsAreOn_Request,
   Tests_Worker_Index_HandleRequest_RejectsAMessageWithoutASessionTokenWhenSessionsAreOn_Response,
+  Tests_Worker_Index_HandleRequest_RejectsAnEmptyRequestBodyAsAnUnknownContentType_Body,
+  Tests_Worker_Index_HandleRequest_RejectsAnEmptyRequestBodyAsAnUnknownContentType_Request,
+  Tests_Worker_Index_HandleRequest_RejectsAnEmptyRequestBodyAsAnUnknownContentType_Response,
   Tests_Worker_Index_HandleRequest_Returns403WithNoAuthorizationHeaderWhenTokenRequired_Request,
   Tests_Worker_Index_HandleRequest_Returns403WithNoAuthorizationHeaderWhenTokenRequired_Response,
   Tests_Worker_Index_HandleRequest_Returns403WithWrongToken_Body,
@@ -1289,6 +1321,185 @@ describe('handleRequest', () => {
     return;
   });
 
+  /**
+   * Tests - Worker.
+   *
+   * @since 2.6.3
+   */
+  it('redirects plain http requests to https', async () => {
+    const request: Tests_Worker_Index_HandleRequest_RedirectsPlainHttpRequestsToHttps_Request = new Request('http://abc123.ntfy.example.com/alerts?source=nas', {
+      method: 'POST',
+      body: 'Hello world',
+    });
+    const response: Tests_Worker_Index_HandleRequest_RedirectsPlainHttpRequestsToHttps_Response = await handleRequest(request, mockConfig, undefined, outbox);
+
+    expect(response['status']).toBe(301);
+
+    expect(response.headers.get('location')).toBe('https://abc123.ntfy.example.com/alerts?source=nas');
+
+    return;
+  });
+
+  /**
+   * Tests - Worker.
+   *
+   * @since 2.6.3
+   */
+  it('rejects an empty request body as an unknown content type', async () => {
+    const request: Tests_Worker_Index_HandleRequest_RejectsAnEmptyRequestBodyAsAnUnknownContentType_Request = new Request('https://abc123.ntfy.example.com/', {
+      method: 'POST',
+    });
+    const response: Tests_Worker_Index_HandleRequest_RejectsAnEmptyRequestBodyAsAnUnknownContentType_Response = await handleRequest(request, mockConfig, undefined, outbox);
+    const body: Tests_Worker_Index_HandleRequest_RejectsAnEmptyRequestBodyAsAnUnknownContentType_Body = await response.json();
+
+    expect(response['status']).toBe(400);
+
+    expect(body).toEqual({
+      status: 'error',
+      message: 'Unknown content type',
+    });
+
+    return;
+  });
+
+  /**
+   * Tests - Worker.
+   *
+   * @since 2.6.3
+   */
+  it('answers ignored when the interpreter skips the payload', async () => {
+    const mockFetch: Tests_Worker_Index_HandleRequest_AnswersIgnoredWhenTheInterpreterSkipsThePayload_MockFetch = vi.fn().mockResolvedValue(new Response('ok', { status: 200 }));
+    const config: Tests_Worker_Index_HandleRequest_AnswersIgnoredWhenTheInterpreterSkipsThePayload_Config = {
+      ...mockConfig,
+      contexts: [{
+        id: 'status',
+        name: 'status-context',
+        type: 'http' as const,
+        interpreter: 'statuspage' as const,
+        topic: 'status-topic',
+        error_topic: undefined,
+        mode: 'send-once' as const,
+        show_visitor_info: false,
+        primary_server: 'alpha',
+        servers: ['alpha'],
+      }],
+    };
+
+    vi.stubGlobal('fetch', mockFetch);
+
+    const request: Tests_Worker_Index_HandleRequest_AnswersIgnoredWhenTheInterpreterSkipsThePayload_Request = new Request('https://status.ntfy.example.com/', {
+      method: 'POST',
+      body: JSON.stringify({
+        component_update: {
+          new_status: 'operational',
+        },
+      }),
+      headers: { 'Content-Type': 'application/json' },
+    });
+    const response: Tests_Worker_Index_HandleRequest_AnswersIgnoredWhenTheInterpreterSkipsThePayload_Response = await handleRequest(request, config, undefined, outbox);
+    const body: Tests_Worker_Index_HandleRequest_AnswersIgnoredWhenTheInterpreterSkipsThePayload_Body = await response.json();
+
+    expect(response['status']).toBe(200);
+
+    expect(body).toEqual({ status: 'ignored' });
+
+    expect(mockFetch).not.toHaveBeenCalled();
+
+    return;
+  });
+
+  /**
+   * Tests - Worker.
+   *
+   * @since 2.6.3
+   */
+  it('masks the authorization header in interpretation error reports', async () => {
+    const mockFetch: Tests_Worker_Index_HandleRequest_MasksTheAuthorizationHeaderInInterpretationErrorReports_MockFetch = vi.fn().mockResolvedValue(new Response('ok', { status: 200 }));
+    const config: Tests_Worker_Index_HandleRequest_MasksTheAuthorizationHeaderInInterpretationErrorReports_Config = {
+      ...mockConfig,
+      contexts: [{
+        id: 'status',
+        name: 'status-context',
+        type: 'http' as const,
+        interpreter: 'statuspage' as const,
+        topic: 'status-topic',
+        error_topic: 'error-notifications',
+        mode: 'send-once' as const,
+        show_visitor_info: false,
+        primary_server: 'alpha',
+        servers: ['alpha'],
+      }],
+    };
+
+    vi.stubGlobal('fetch', mockFetch);
+
+    const request: Tests_Worker_Index_HandleRequest_MasksTheAuthorizationHeaderInInterpretationErrorReports_Request = new Request('https://status.ntfy.example.com/', {
+      method: 'POST',
+      body: JSON.stringify({ unexpected: true }),
+      headers: {
+        'Authorization': 'Bearer private-token-value',
+        'Content-Type': 'application/json',
+      },
+    });
+    const response: Tests_Worker_Index_HandleRequest_MasksTheAuthorizationHeaderInInterpretationErrorReports_Response = await handleRequest(request, config, undefined, outbox);
+    const attachmentInit: Tests_Worker_Index_HandleRequest_MasksTheAuthorizationHeaderInInterpretationErrorReports_AttachmentInit = mockFetch.mock.calls[0]![1];
+    const attachmentText: Tests_Worker_Index_HandleRequest_MasksTheAuthorizationHeaderInInterpretationErrorReports_AttachmentText = new TextDecoder().decode(attachmentInit['body'] as Tests_Worker_Index_HandleRequest_MasksTheAuthorizationHeaderInInterpretationErrorReports_AttachmentBody);
+
+    expect(response['status']).toBe(422);
+
+    expect(mockFetch).toHaveBeenCalledWith('https://ntfy.alpha.example.com/error-notifications', expect.objectContaining({ method: 'PUT' }));
+
+    expect(attachmentText).toContain('"authorization": "REDACTED"');
+
+    expect(attachmentText).not.toContain('private-token-value');
+
+    return;
+  });
+
+  /**
+   * Tests - Worker.
+   *
+   * @since 2.6.3
+   */
+  it('hides the internal error message unless response output is turned on', async () => {
+    const failingOutbox: Tests_Worker_Index_HandleRequest_HidesTheInternalErrorMessageUnlessResponseOutputIsTurnedOn_FailingOutbox = {
+      getByName: () => ({
+        enqueue: () => Promise.reject(new Error('Durable Object unavailable')),
+      }),
+    };
+    const verboseConfig: Tests_Worker_Index_HandleRequest_HidesTheInternalErrorMessageUnlessResponseOutputIsTurnedOn_VerboseConfig = {
+      ...mockConfig,
+      settings: {
+        ...mockConfig['settings'],
+        show_response_output: true,
+      },
+    };
+    const quietResponse: Tests_Worker_Index_HandleRequest_HidesTheInternalErrorMessageUnlessResponseOutputIsTurnedOn_QuietResponse = await handleRequest(new Request('https://abc123.ntfy.example.com/', {
+      method: 'POST',
+      body: 'Hello world',
+    }), mockConfig, undefined, failingOutbox);
+    const verboseResponse: Tests_Worker_Index_HandleRequest_HidesTheInternalErrorMessageUnlessResponseOutputIsTurnedOn_VerboseResponse = await handleRequest(new Request('https://abc123.ntfy.example.com/', {
+      method: 'POST',
+      body: 'Hello world',
+    }), verboseConfig, undefined, failingOutbox);
+
+    expect(quietResponse['status']).toBe(500);
+
+    expect(await quietResponse.json()).toEqual({
+      status: 'error',
+      message: 'Internal server error',
+    });
+
+    expect(verboseResponse['status']).toBe(500);
+
+    expect(await verboseResponse.json()).toEqual({
+      status: 'error',
+      message: 'Durable Object unavailable',
+    });
+
+    return;
+  });
+
   return;
 });
 
@@ -1450,6 +1661,125 @@ describe('handleEmail', () => {
     await handleEmail(rawEmail, 'sender@example.com', mockEmailConfigWithErrorTopicAndErrorEvents, undefined, outbox);
 
     expect(mockFetch).not.toHaveBeenCalled();
+
+    return;
+  });
+
+  /**
+   * Tests - Worker.
+   *
+   * @since 2.6.3
+   */
+  it('reports a rejected sender to the error topic', async () => {
+    const mockFetch: Tests_Worker_Index_HandleEmail_ReportsARejectedSenderToTheErrorTopic_MockFetch = vi.fn().mockResolvedValue(new Response('ok', { status: 200 }));
+    const config: Tests_Worker_Index_HandleEmail_ReportsARejectedSenderToTheErrorTopic_Config = {
+      ...mockEmailConfigWithAllowedFrom,
+      contexts: [{
+        id: 'restricted',
+        name: 'restricted-email',
+        type: 'email' as const,
+        interpreter: 'pfsense' as const,
+        topic: 'restricted-topic',
+        error_topic: 'error-notifications',
+        mode: 'send-once' as const,
+        show_visitor_info: false,
+        primary_server: 'alpha',
+        servers: ['alpha'],
+        allowed_from: 'trusted@example.com',
+      }],
+    };
+
+    vi.stubGlobal('fetch', mockFetch);
+
+    const rawEmail: Tests_Worker_Index_HandleEmail_ReportsARejectedSenderToTheErrorTopic_RawEmail = [
+      'From: untrusted@example.com',
+      'To: restricted@ntfy.example.com',
+      'Subject: Unauthorized',
+      'Content-Type: text/plain',
+      '',
+      'Should be reported.',
+    ].join('\r\n');
+
+    await handleEmail(rawEmail, 'untrusted@example.com', config, undefined, outbox);
+
+    const calledUrls: Tests_Worker_Index_HandleEmail_ReportsARejectedSenderToTheErrorTopic_CalledUrls = mockFetch.mock.calls.map((call) => String(call[0]));
+
+    expect(calledUrls).toEqual(['https://ntfy.alpha.example.com/error-notifications']);
+
+    return;
+  });
+
+  /**
+   * Tests - Worker.
+   *
+   * @since 2.6.3
+   */
+  it('reports an interpreter failure to the error topic without sending the email', async () => {
+    const mockFetch: Tests_Worker_Index_HandleEmail_ReportsAnInterpreterFailureToTheErrorTopicWithoutSendingTheEmail_MockFetch = vi.fn().mockResolvedValue(new Response('ok', { status: 200 }));
+    const config: Tests_Worker_Index_HandleEmail_ReportsAnInterpreterFailureToTheErrorTopicWithoutSendingTheEmail_Config = {
+      ...mockEmailConfig,
+      contexts: [{
+        id: 'status',
+        name: 'status-email',
+        type: 'email' as const,
+        interpreter: 'statuspage' as const,
+        topic: 'status-topic',
+        error_topic: 'error-notifications',
+        mode: 'send-once' as const,
+        show_visitor_info: false,
+        primary_server: 'alpha',
+        servers: ['alpha'],
+        allowed_from: undefined,
+      }],
+    };
+
+    vi.stubGlobal('fetch', mockFetch);
+
+    const rawEmail: Tests_Worker_Index_HandleEmail_ReportsAnInterpreterFailureToTheErrorTopicWithoutSendingTheEmail_RawEmail = [
+      'From: sender@example.com',
+      'To: status@ntfy.example.com',
+      'Subject: Not a Statuspage payload',
+      'Content-Type: text/plain',
+      '',
+      'Plain text the Statuspage interpreter cannot read.',
+    ].join('\r\n');
+
+    await handleEmail(rawEmail, 'sender@example.com', config, undefined, outbox);
+
+    const calledUrls: Tests_Worker_Index_HandleEmail_ReportsAnInterpreterFailureToTheErrorTopicWithoutSendingTheEmail_CalledUrls = mockFetch.mock.calls.map((call) => String(call[0]));
+
+    expect(calledUrls).toEqual(['https://ntfy.alpha.example.com/error-notifications']);
+
+    return;
+  });
+
+  /**
+   * Tests - Worker.
+   *
+   * @since 2.6.3
+   */
+  it('accepts the email without throwing when delivery fails', async () => {
+    const failingOutbox: Tests_Worker_Index_HandleEmail_AcceptsTheEmailWithoutThrowingWhenDeliveryFails_FailingOutbox = {
+      getByName: () => ({
+        enqueue: () => Promise.reject(new Error('Durable Object unavailable')),
+      }),
+    };
+    const infoSpy: Tests_Worker_Index_HandleEmail_AcceptsTheEmailWithoutThrowingWhenDeliveryFails_InfoSpy = vi.spyOn(console, 'info').mockImplementation(() => undefined);
+    const rawEmail: Tests_Worker_Index_HandleEmail_AcceptsTheEmailWithoutThrowingWhenDeliveryFails_RawEmail = [
+      'From: sender@example.com',
+      'To: pfsense@ntfy.example.com',
+      'Subject: fw.local - Notification',
+      'Content-Type: text/plain',
+      '',
+      'Gateway WAN is down',
+    ].join('\r\n');
+
+    await expect(handleEmail(rawEmail, 'sender@example.com', mockEmailConfig, undefined, failingOutbox)).resolves.toBeUndefined();
+
+    expect(infoSpy).toHaveBeenCalledWith(JSON.stringify({
+      debug: 'fatal_email_error',
+      error: 'Durable Object unavailable',
+    }));
 
     return;
   });

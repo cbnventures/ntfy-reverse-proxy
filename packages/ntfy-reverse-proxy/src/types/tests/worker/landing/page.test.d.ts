@@ -48,6 +48,17 @@ export type Tests_Worker_Landing_Page_LandingPage_MasksTheSecretPathInDebugOutpu
 export type Tests_Worker_Landing_Page_LandingPage_MasksTheSecretPathInDebugOutput_Html = string;
 
 /**
+ * Tests - Worker - Landing - Page - Landing Page - Masks The Token Session Error Topic And Allowed Sender Of Every Context.
+ *
+ * @since 2.6.3
+ */
+export type Tests_Worker_Landing_Page_LandingPage_MasksTheTokenSessionErrorTopicAndAllowedSenderOfEveryContext_DebugConfig = Lib_Schema_ConfigSchema & {};
+
+export type Tests_Worker_Landing_Page_LandingPage_MasksTheTokenSessionErrorTopicAndAllowedSenderOfEveryContext_Response = Response;
+
+export type Tests_Worker_Landing_Page_LandingPage_MasksTheTokenSessionErrorTopicAndAllowedSenderOfEveryContext_Html = string;
+
+/**
  * Tests - Worker - Landing - Page - Landing Page - Returns HTML With Branding.
  *
  * @since 2.0.0

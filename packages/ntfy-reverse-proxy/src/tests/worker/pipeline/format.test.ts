@@ -8,13 +8,16 @@ import type {
   Tests_Worker_Pipeline_Format_Format_AppendsVisitorInfoWhenEnabled_CfProperties,
   Tests_Worker_Pipeline_Format_Format_AppendsVisitorInfoWhenEnabled_Result,
   Tests_Worker_Pipeline_Format_Format_DoesNotIncludeVisitorInfoWhenDisabled_Result,
+  Tests_Worker_Pipeline_Format_Format_FillsUnknownVisitorDetailsAndKeepsPlainTextBodiesUnbolded_Result,
   Tests_Worker_Pipeline_Format_Format_MapsOptionalNotificationFieldsToHeaders_Headers,
   Tests_Worker_Pipeline_Format_Format_MapsOptionalNotificationFieldsToHeaders_Notification,
   Tests_Worker_Pipeline_Format_Format_MapsOptionalNotificationFieldsToHeaders_Result,
   Tests_Worker_Pipeline_Format_Format_OmitsUndefinedOptionalHeaders_Headers,
   Tests_Worker_Pipeline_Format_Format_OmitsUndefinedOptionalHeaders_Result,
+  Tests_Worker_Pipeline_Format_Format_PassesAttachmentDetailsThroughAndLeavesOutFieldsThatWereNotSet_Result,
   Tests_Worker_Pipeline_Format_Format_ReturnsFormattedBodyAndNtfyHeaders_Headers,
   Tests_Worker_Pipeline_Format_Format_ReturnsFormattedBodyAndNtfyHeaders_Result,
+  Tests_Worker_Pipeline_Format_Format_SkipsVisitorInfoWhenTheRequestHasNoLocationDetails_Result,
 } from '../../../types/tests/worker/pipeline/format.test.d.ts';
 
 /**
@@ -107,6 +110,58 @@ describe('format', () => {
     const headers: Tests_Worker_Pipeline_Format_Format_OmitsUndefinedOptionalHeaders_Headers = NtfyClient.buildMessageHeaders(result);
 
     expect(headers['X-Icon']).toBeUndefined();
+
+    return;
+  });
+
+  it('fills unknown visitor details and keeps plain text bodies unbolded', () => {
+    const result: Tests_Worker_Pipeline_Format_Format_FillsUnknownVisitorDetailsAndKeepsPlainTextBodiesUnbolded_Result = format({
+      body: 'Backup finished',
+      markdown: false,
+    }, {
+      showVisitorInfo: true,
+      cfProperties: {},
+    });
+
+    expect(result).toEqual({
+      body: [
+        'Backup finished',
+        '',
+        '« Incoming Request Details »',
+        'IP address: unknown',
+        'Location: Unknown (country: Unknown, colo: Unknown)',
+        'Coordinates: Unknown, Unknown',
+        'Provider: Unknown (asn: Unknown)',
+      ].join('\n'),
+      markdown: false,
+    });
+
+    return;
+  });
+
+  it('skips visitor info when the request has no location details', () => {
+    const result: Tests_Worker_Pipeline_Format_Format_SkipsVisitorInfoWhenTheRequestHasNoLocationDetails_Result = format(baseNotification, {
+      showVisitorInfo: true,
+      visitorIp: '1.2.3.4',
+    });
+
+    expect(result['body']).toBe('Test body message');
+
+    return;
+  });
+
+  it('passes attachment details through and leaves out fields that were not set', () => {
+    const result: Tests_Worker_Pipeline_Format_Format_PassesAttachmentDetailsThroughAndLeavesOutFieldsThatWereNotSet_Result = format({
+      body: 'See the attached log',
+      attach: 'https://files.example.com/log.txt',
+      filename: 'log.txt',
+    }, { showVisitorInfo: false });
+
+    expect(result).toEqual({
+      body: 'See the attached log',
+      attach: 'https://files.example.com/log.txt',
+      filename: 'log.txt',
+    });
 
     return;
   });

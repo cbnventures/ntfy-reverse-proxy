@@ -5,15 +5,18 @@ import { pfsenseInterpreter } from '../../../worker/interpreters/pfsense.js';
 import type {
   Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_AddsGatewayContentTag_Result,
   Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_AddsPfsenseTag_Result,
+  Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_DecodesABinaryBodyAndTagsVpnDnsCertificateAndFirewallMessages_Result,
   Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_EnablesMarkdown_Result,
   Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_ExtractsHostnameFromSubject_Result,
   Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_HandlesBatchedNotifications_Body,
   Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_HandlesBatchedNotifications_Result,
   Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_HandlesStringInputAsFallback_Result,
+  Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_KeepsTheDefaultTitleAndSendsTheWholePayloadWhenTheEmailHasNoTextBody_Result,
   Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_MapsErrorKeywordToPriority4_Result,
   Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_MapsGatewayAvailableToLowPriority_Result,
   Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_MapsGatewayDownToHighPriority_Result,
   Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_MapsPacketLossToPriority3_Result,
+  Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_RatesBadSectorsLatencyAndWarningsByKeyword_Priorities,
   Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_RendersANotificationWithoutASeparator_Result,
 } from '../../../types/tests/worker/interpreters/pfsense.test.d.ts';
 
@@ -167,6 +170,64 @@ describe('pfsenseInterpreter', () => {
     });
 
     expect(result['notification']['body']).toContain('Gateway WAN_DHCP is down');
+
+    return;
+  });
+
+  it('decodes a binary body and tags vpn, dns, certificate, and firewall messages', () => {
+    const result: Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_DecodesABinaryBodyAndTagsVpnDnsCertificateAndFirewallMessages_Result = pfsenseInterpreter(new TextEncoder().encode('OpenVPN tunnel restored after DNS Resolver certificate renewal and filter reload').buffer);
+
+    expect(result['notification']).toEqual({
+      title: 'pfSense',
+      body: 'OpenVPN tunnel restored after DNS Resolver certificate renewal and filter reload',
+      priority: 2,
+      tags: [
+        'pfsense',
+        'certificate',
+        'firewall',
+        'vpn',
+        'dns',
+        'white_check_mark',
+      ],
+      markdown: true,
+    });
+
+    return;
+  });
+
+  it('keeps the default title and sends the whole payload when the email has no text body', () => {
+    const result: Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_KeepsTheDefaultTitleAndSendsTheWholePayloadWhenTheEmailHasNoTextBody_Result = pfsenseInterpreter({
+      subject: 'Weekly report',
+    });
+
+    expect(result['notification']).toEqual({
+      title: 'pfSense',
+      body: '{"subject":"Weekly report"}',
+      priority: 3,
+      tags: [
+        'pfsense',
+        'bell',
+      ],
+      markdown: true,
+    });
+
+    return;
+  });
+
+  it('rates bad sectors, latency, and warnings by keyword', () => {
+    const priorities: Tests_Worker_Interpreters_Pfsense_PfsenseInterpreter_RatesBadSectorsLatencyAndWarningsByKeyword_Priorities = [
+      'Disk ada0 has bad sectors',
+      'Gateway WAN high latency',
+      'CPU temperature warning',
+      'Config backup saved',
+    ].map((text) => pfsenseInterpreter(text)['notification']['priority']);
+
+    expect(priorities).toEqual([
+      4,
+      3,
+      3,
+      3,
+    ]);
 
     return;
   });

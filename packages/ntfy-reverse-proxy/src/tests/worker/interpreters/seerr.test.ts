@@ -11,6 +11,12 @@ import type {
   Tests_Worker_Interpreters_Seerr_SeerrInterpreter_HandlesNotificationWithAllNullSubObjects_Result,
   Tests_Worker_Interpreters_Seerr_SeerrInterpreter_HandlesStringInput_Result,
   Tests_Worker_Interpreters_Seerr_SeerrInterpreter_HandlesTVShowWithTMDBLink_Result,
+  Tests_Worker_Interpreters_Seerr_SeerrInterpreter_ReadsAJsonPayloadSentAsTextOrBytes_BytesResult,
+  Tests_Worker_Interpreters_Seerr_SeerrInterpreter_ReadsAJsonPayloadSentAsTextOrBytes_Payload,
+  Tests_Worker_Interpreters_Seerr_SeerrInterpreter_ReadsAJsonPayloadSentAsTextOrBytes_TextResult,
+  Tests_Worker_Interpreters_Seerr_SeerrInterpreter_ShowsAByteBodyThatIsNotJsonAsItIs_Result,
+  Tests_Worker_Interpreters_Seerr_SeerrInterpreter_UsesANeutralPriorityForUnknownTypesAndSkipsLinksThatAreNotWebAddresses_BrokenResult,
+  Tests_Worker_Interpreters_Seerr_SeerrInterpreter_UsesANeutralPriorityForUnknownTypesAndSkipsLinksThatAreNotWebAddresses_FtpResult,
 } from '../../../types/tests/worker/interpreters/seerr.test.d.ts';
 
 /**
@@ -189,6 +195,87 @@ describe('seerrInterpreter', () => {
     expect(result['notification']['body']).toContain('Spirited Away (2001)');
 
     expect(result['notification']['priority']).toBe(2);
+
+    return;
+  });
+
+  it('reads a json payload sent as text or bytes', () => {
+    const payload: Tests_Worker_Interpreters_Seerr_SeerrInterpreter_ReadsAJsonPayloadSentAsTextOrBytes_Payload = JSON.stringify({
+      'notification_type': 'TEST_NOTIFICATION',
+      'event': 'Test Notification',
+      'subject': 'Check the connection',
+      'image': 'https://seerr.example.com/logo.png',
+      'ntfy-reverse-proxy': {
+        url: 'https://seerr.example.com',
+      },
+    });
+    const textResult: Tests_Worker_Interpreters_Seerr_SeerrInterpreter_ReadsAJsonPayloadSentAsTextOrBytes_TextResult = seerrInterpreter(payload);
+    const bytesResult: Tests_Worker_Interpreters_Seerr_SeerrInterpreter_ReadsAJsonPayloadSentAsTextOrBytes_BytesResult = seerrInterpreter(new TextEncoder().encode(payload).buffer);
+
+    expect(textResult).toEqual({
+      notification: {
+        title: '[Seerr] Test Notification',
+        body: '**Check the connection**',
+        priority: 2,
+        tags: [
+          'seerr',
+          'white_check_mark',
+        ],
+        markdown: true,
+        icon: 'https://seerr.example.com/logo.png',
+        actions: 'view, Open Seerr, https://seerr.example.com/',
+      },
+    });
+
+    expect(bytesResult).toEqual(textResult);
+
+    return;
+  });
+
+  it('shows a byte body that is not json as it is', () => {
+    const result: Tests_Worker_Interpreters_Seerr_SeerrInterpreter_ShowsAByteBodyThatIsNotJsonAsItIs_Result = seerrInterpreter(new TextEncoder().encode('Seerr is online').buffer);
+
+    expect(result).toEqual({
+      notification: {
+        title: '[Seerr] Notification',
+        body: 'Seerr is online',
+        priority: 3,
+        tags: [
+          'seerr',
+          'movie_camera',
+        ],
+        markdown: true,
+      },
+    });
+
+    return;
+  });
+
+  it('uses a neutral priority for unknown types and skips links that are not web addresses', () => {
+    const ftpResult: Tests_Worker_Interpreters_Seerr_SeerrInterpreter_UsesANeutralPriorityForUnknownTypesAndSkipsLinksThatAreNotWebAddresses_FtpResult = seerrInterpreter({
+      'notification_type': 'SOMETHING_NEW',
+      'ntfy-reverse-proxy': {
+        url: 'ftp://seerr.example.com',
+      },
+    });
+    const brokenResult: Tests_Worker_Interpreters_Seerr_SeerrInterpreter_UsesANeutralPriorityForUnknownTypesAndSkipsLinksThatAreNotWebAddresses_BrokenResult = seerrInterpreter({
+      'ntfy-reverse-proxy': {
+        url: 'not a link',
+      },
+    });
+
+    expect(ftpResult['notification']['title']).toBe('[Seerr] Notification');
+
+    expect(ftpResult['notification']['priority']).toBe(3);
+
+    expect(ftpResult['notification']['tags']).toEqual([
+      'seerr',
+      'movie_camera',
+    ]);
+
+    expect(ftpResult['notification']['actions']).toBeUndefined();
+
+    expect(brokenResult['notification']['actions']).toBeUndefined();
 
     return;
   });

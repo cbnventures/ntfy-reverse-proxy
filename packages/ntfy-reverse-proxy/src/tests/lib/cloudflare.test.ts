@@ -6,13 +6,24 @@ import { Runner as CloudflareClient } from '../../lib/cloudflare.js';
 
 import type {
   Tests_Lib_Cloudflare_Client_CreatesAndDeletesEmailRoutingRules_FetchSpy,
+  Tests_Lib_Cloudflare_Client_FindsNoZoneWhenCloudflareRefusesTheLookupOrMatchesNothing_RefusedZone,
+  Tests_Lib_Cloudflare_Client_FindsNoZoneWhenCloudflareRefusesTheLookupOrMatchesNothing_UnmatchedZone,
   Tests_Lib_Cloudflare_Client_FindsTheZoneWithABearerToken_FetchSpy,
   Tests_Lib_Cloudflare_Client_FindsTheZoneWithABearerToken_Zone,
+  Tests_Lib_Cloudflare_Client_FollowsTheCursorAcrossFullPagesOfKvNamespaces_FetchSpy,
+  Tests_Lib_Cloudflare_Client_FollowsTheCursorAcrossFullPagesOfKvNamespaces_FirstPage,
+  Tests_Lib_Cloudflare_Client_FollowsTheCursorAcrossFullPagesOfKvNamespaces_Namespaces,
   Tests_Lib_Cloudflare_Client_ListsEveryKvNamespaceAndCreatesOne_FetchSpy,
   Tests_Lib_Cloudflare_Client_ListsEveryKvNamespaceAndCreatesOne_Namespaces,
   Tests_Lib_Cloudflare_Client_NamesEachMissingPermission_Missing,
+  Tests_Lib_Cloudflare_Client_NamesEveryMissingPermissionWhenTheTokenCanDoNothing_Missing,
   Tests_Lib_Cloudflare_Client_ReadsEmailRoutingRulesAsAddressesAndWorkers_Rules,
+  Tests_Lib_Cloudflare_Client_ReadsEveryPageOfEmailRoutingRules_FetchSpy,
+  Tests_Lib_Cloudflare_Client_ReadsEveryPageOfEmailRoutingRules_FirstPage,
+  Tests_Lib_Cloudflare_Client_ReadsEveryPageOfEmailRoutingRules_Rules,
   Tests_Lib_Cloudflare_Client_RecognisesEmailRoutingMxHosts_Matches,
+  Tests_Lib_Cloudflare_Client_SkipsTheEmailRoutingCheckWhenNoContextReceivesEmail_FetchSpy,
+  Tests_Lib_Cloudflare_Client_SkipsTheEmailRoutingCheckWhenNoContextReceivesEmail_Missing,
   Tests_Lib_Cloudflare_CloudflareResponse_Result,
   Tests_Lib_Cloudflare_CloudflareResponse_Returns,
   Tests_Lib_Cloudflare_CloudflareResponse_Success,
@@ -179,6 +190,115 @@ describe('client', () => {
     expect(matches).toBe(true);
 
     expect(CloudflareClient.isEmailRoutingMxHost('mx.example.com')).toBe(false);
+
+    return;
+  });
+
+  it('names every missing permission when the token can do nothing', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => cloudflareResponse(null, false));
+
+    const missing: Tests_Lib_Cloudflare_Client_NamesEveryMissingPermissionWhenTheTokenCanDoNothing_Missing = await CloudflareClient.findMissingPermissions('token', 'zone-id', 'account-id', true);
+
+    expect(missing).toEqual([
+      'Account > Workers Scripts > Edit',
+      'Account > Workers KV Storage > Edit',
+      'Zone > Workers Routes > Edit',
+      'Zone > Email Routing Rules > Edit',
+    ]);
+
+    return;
+  });
+
+  it('skips the email routing check when no context receives email', async () => {
+    const fetchSpy: Tests_Lib_Cloudflare_Client_SkipsTheEmailRoutingCheckWhenNoContextReceivesEmail_FetchSpy = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('fetch failed'));
+
+    const missing: Tests_Lib_Cloudflare_Client_SkipsTheEmailRoutingCheckWhenNoContextReceivesEmail_Missing = await CloudflareClient.findMissingPermissions('token', 'zone-id', 'account-id', false);
+
+    expect(missing).toEqual([
+      'Account > Workers Scripts > Edit',
+      'Account > Workers KV Storage > Edit',
+      'Zone > Workers Routes > Edit',
+    ]);
+
+    expect(fetchSpy).toHaveBeenCalledTimes(3);
+
+    return;
+  });
+
+  it('finds no zone when cloudflare refuses the lookup or matches nothing', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(cloudflareResponse(null, false)).mockResolvedValueOnce(cloudflareResponse([]));
+
+    const refusedZone: Tests_Lib_Cloudflare_Client_FindsNoZoneWhenCloudflareRefusesTheLookupOrMatchesNothing_RefusedZone = await CloudflareClient.findZone('token', 'example.com');
+    const unmatchedZone: Tests_Lib_Cloudflare_Client_FindsNoZoneWhenCloudflareRefusesTheLookupOrMatchesNothing_UnmatchedZone = await CloudflareClient.findZone('token', 'example.com');
+
+    expect(refusedZone).toBeUndefined();
+
+    expect(unmatchedZone).toBeUndefined();
+
+    return;
+  });
+
+  it('follows the cursor across full pages of kv namespaces', async () => {
+    const firstPage: Tests_Lib_Cloudflare_Client_FollowsTheCursorAcrossFullPagesOfKvNamespaces_FirstPage = Array.from({ length: 100 }, (_value, index) => ({
+      id: `namespace-${String(index)}`,
+      title: `kv-${String(index)}`,
+    }));
+    const fetchSpy: Tests_Lib_Cloudflare_Client_FollowsTheCursorAcrossFullPagesOfKvNamespaces_FetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(JSON.stringify({
+      success: true,
+      errors: [],
+      result: firstPage,
+      result_info: { cursor: 'page-2' },
+    }))).mockResolvedValueOnce(new Response(JSON.stringify({
+      success: true,
+      errors: [],
+      result: [{
+        id: 'namespace-100',
+        title: 'kv-100',
+      }],
+      result_info: { cursor: '' },
+    })));
+
+    const namespaces: Tests_Lib_Cloudflare_Client_FollowsTheCursorAcrossFullPagesOfKvNamespaces_Namespaces = await CloudflareClient.listKvNamespaces('token', 'account-id');
+
+    expect(namespaces).toHaveLength(101);
+
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+
+    expect(String(fetchSpy.mock.calls[1]![0])).toBe('https://api.cloudflare.com/client/v4/accounts/account-id/storage/kv/namespaces?per_page=100&cursor=page-2');
+
+    return;
+  });
+
+  it('reads every page of email routing rules', async () => {
+    const firstPage: Tests_Lib_Cloudflare_Client_ReadsEveryPageOfEmailRoutingRules_FirstPage = Array.from({ length: 50 }, (_value, index) => ({
+      tag: `rule-${String(index)}`,
+      matchers: [{
+        type: 'literal',
+        field: 'to',
+        value: `alerts-${String(index)}@example.com`,
+      }],
+      actions: [{
+        type: 'worker',
+        value: ['ntfy'],
+      }],
+    }));
+    const fetchSpy: Tests_Lib_Cloudflare_Client_ReadsEveryPageOfEmailRoutingRules_FetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(cloudflareResponse(firstPage)).mockResolvedValueOnce(cloudflareResponse([{
+      tag: 'catch-all',
+      matchers: [{ type: 'all' }],
+      actions: [{ type: 'drop' }],
+    }]));
+
+    const rules: Tests_Lib_Cloudflare_Client_ReadsEveryPageOfEmailRoutingRules_Rules = await CloudflareClient.listEmailRoutingRules('token', 'zone-id');
+
+    expect(rules).toHaveLength(51);
+
+    expect(rules[50]).toEqual({
+      id: 'catch-all',
+      toAddresses: [],
+      workerNames: [],
+    });
+
+    expect(String(fetchSpy.mock.calls[1]![0])).toBe('https://api.cloudflare.com/client/v4/zones/zone-id/email/routing/rules?page=2&per_page=50');
 
     return;
   });

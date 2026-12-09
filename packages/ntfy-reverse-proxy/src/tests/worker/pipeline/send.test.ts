@@ -6,11 +6,20 @@ import { send } from '../../../worker/pipeline/send.js';
 
 import type {
   Tests_Worker_Pipeline_Send_Messages,
+  Tests_Worker_Pipeline_Send_Send_AddsAPartWhenTheFallbackNotePushesAMessageOverTheSizeLimit_FallbackTitles,
+  Tests_Worker_Pipeline_Send_Send_AddsAPartWhenTheFallbackNotePushesAMessageOverTheSizeLimit_Result,
   Tests_Worker_Pipeline_Send_Send_FallsBackToNextServerWhenPrimaryFailsInSendOnce_Result,
   Tests_Worker_Pipeline_Send_Send_HandlesStage2BinaryAttachment_Attachment,
   Tests_Worker_Pipeline_Send_Send_HandlesStage2BinaryAttachment_Result,
+  Tests_Worker_Pipeline_Send_Send_NumbersEachPartOfASplitMessageAndStopsAtTheFirstHttpFailure_Result,
+  Tests_Worker_Pipeline_Send_Send_ReportsAFailedAttachmentUploadByItsStatusOrItsError_Attachment,
+  Tests_Worker_Pipeline_Send_Send_ReportsAFailedAttachmentUploadByItsStatusOrItsError_ErrorResult,
+  Tests_Worker_Pipeline_Send_Send_ReportsAFailedAttachmentUploadByItsStatusOrItsError_StatusResult,
+  Tests_Worker_Pipeline_Send_Send_ReportsNoFallbackWhenEveryServerFails_Result,
   Tests_Worker_Pipeline_Send_Send_ResumesAtTheFirstUnfinishedStage_Attachment,
   Tests_Worker_Pipeline_Send_Send_ResumesAtTheFirstUnfinishedStage_Result,
+  Tests_Worker_Pipeline_Send_Send_SendsNothingWhenTheMessageAndAttachmentWereAlreadyDelivered_Attachment,
+  Tests_Worker_Pipeline_Send_Send_SendsNothingWhenTheMessageAndAttachmentWereAlreadyDelivered_Result,
   Tests_Worker_Pipeline_Send_Send_SendsToAllServersInSendAllMode_EveryResult,
   Tests_Worker_Pipeline_Send_Send_SendsToAllServersInSendAllMode_Result,
   Tests_Worker_Pipeline_Send_Send_SendsToPrimaryServerInSendOnceMode_Result,
@@ -240,6 +249,186 @@ describe('send', () => {
     expect(result['results'][0]!['stages']).toContain('stage-1: already delivered');
 
     expect(result['results'][0]!['stages']).toContain('stage-2: ok');
+
+    return;
+  });
+
+  it('numbers each part of a split message and stops at the first http failure', async () => {
+    mockFetch
+      .mockResolvedValueOnce(new Response('ok', { status: 200 }))
+      .mockResolvedValueOnce(new Response('busy', { status: 500 }));
+
+    const result: Tests_Worker_Pipeline_Send_Send_NumbersEachPartOfASplitMessageAndStopsAtTheFirstHttpFailure_Result = await send({
+      messages: [
+        {
+          body: 'First half',
+          title: 'Report (1/2)',
+        },
+        {
+          body: 'Second half',
+          title: 'Report (2/2)',
+        },
+      ],
+      servers: [servers[0]!],
+      primaryServer: servers[0]!,
+      topic: 'test-topic',
+      mode: 'send-once',
+    });
+
+    expect(result['results']).toEqual([{
+      name: 'alpha',
+      success: false,
+      status: 500,
+      stages: [
+        'stage-1 (1/2): ok',
+        'stage-1 (2/2): failed (HTTP 500)',
+      ],
+      error: 'HTTP 500',
+    }]);
+
+    expect(result['fallbackUsed']).toBe(false);
+
+    return;
+  });
+
+  it('reports a failed attachment upload by its status or its error', async () => {
+    const attachment: Tests_Worker_Pipeline_Send_Send_ReportsAFailedAttachmentUploadByItsStatusOrItsError_Attachment = new TextEncoder().encode('binary data').buffer as ArrayBuffer;
+
+    mockFetch
+      .mockResolvedValueOnce(new Response('ok', { status: 200 }))
+      .mockResolvedValueOnce(new Response('too large', { status: 413 }))
+      .mockResolvedValueOnce(new Response('ok', { status: 200 }))
+      .mockRejectedValueOnce(new Error('socket hang up'));
+
+    const statusResult: Tests_Worker_Pipeline_Send_Send_ReportsAFailedAttachmentUploadByItsStatusOrItsError_StatusResult = await send({
+      messages,
+      servers: [servers[0]!],
+      primaryServer: servers[0]!,
+      topic: 'test-topic',
+      mode: 'send-all',
+      attachment,
+      attachmentTitle: 'Error details',
+      deliveryId: 'delivery-789',
+    });
+    const errorResult: Tests_Worker_Pipeline_Send_Send_ReportsAFailedAttachmentUploadByItsStatusOrItsError_ErrorResult = await send({
+      messages,
+      servers: [servers[0]!],
+      primaryServer: servers[0]!,
+      topic: 'test-topic',
+      mode: 'send-all',
+      attachment,
+    });
+
+    expect(statusResult['results'][0]).toEqual({
+      name: 'alpha',
+      success: false,
+      status: 413,
+      stages: [
+        'stage-1: ok',
+        'stage-2: failed (HTTP 413)',
+      ],
+      error: 'HTTP 413',
+    });
+
+    expect(errorResult['results'][0]).toEqual({
+      name: 'alpha',
+      success: false,
+      status: 0,
+      stages: [
+        'stage-1: ok',
+        'stage-2: failed (socket hang up)',
+      ],
+      error: 'socket hang up',
+    });
+
+    return;
+  });
+
+  it('sends nothing when the message and attachment were already delivered', async () => {
+    const attachment: Tests_Worker_Pipeline_Send_Send_SendsNothingWhenTheMessageAndAttachmentWereAlreadyDelivered_Attachment = new TextEncoder().encode('binary data').buffer as ArrayBuffer;
+    const result: Tests_Worker_Pipeline_Send_Send_SendsNothingWhenTheMessageAndAttachmentWereAlreadyDelivered_Result = await send({
+      messages,
+      servers: [servers[0]!],
+      primaryServer: servers[0]!,
+      topic: 'test-topic',
+      mode: 'send-once',
+      attachment,
+      completedStages: {
+        alpha: [
+          'message:0',
+          'attachment',
+        ],
+      },
+    });
+
+    expect(mockFetch).not.toHaveBeenCalled();
+
+    expect(result['results']).toEqual([{
+      name: 'alpha',
+      success: true,
+      status: 200,
+      stages: [
+        'stage-1: already delivered',
+        'stage-2: already delivered',
+      ],
+    }]);
+
+    return;
+  });
+
+  it('adds a part when the fallback note pushes a message over the size limit', async () => {
+    mockFetch
+      .mockRejectedValueOnce(new Error('connection refused'))
+      .mockImplementation(() => Promise.resolve(new Response('ok', { status: 200 })));
+
+    const result: Tests_Worker_Pipeline_Send_Send_AddsAPartWhenTheFallbackNotePushesAMessageOverTheSizeLimit_Result = await send({
+      messages: [
+        {
+          body: 'x'.repeat(3950),
+          title: 'Report (1/2)',
+        },
+        {
+          body: 'tail',
+          title: 'Report (2/2)',
+        },
+      ],
+      servers,
+      primaryServer: servers[0]!,
+      topic: 'test-topic',
+      mode: 'send-once',
+    });
+    const fallbackTitles: Tests_Worker_Pipeline_Send_Send_AddsAPartWhenTheFallbackNotePushesAMessageOverTheSizeLimit_FallbackTitles = mockFetch.mock.calls.slice(1).map((call) => call[1]['headers']['X-Title']);
+
+    expect(result['fallbackUsed']).toBe(true);
+
+    expect(result['fallbackNote']).toBe('Delivered via fallback server "beta"');
+
+    expect(fallbackTitles).toEqual([
+      'Report (1/3)',
+      'Report (2/3)',
+      'Report (3/3)',
+    ]);
+
+    return;
+  });
+
+  it('reports no fallback when every server fails', async () => {
+    mockFetch.mockRejectedValue(new Error('network down'));
+
+    const result: Tests_Worker_Pipeline_Send_Send_ReportsNoFallbackWhenEveryServerFails_Result = await send({
+      messages,
+      servers,
+      primaryServer: servers[0]!,
+      topic: 'test-topic',
+      mode: 'send-once',
+    });
+
+    expect(result['fallbackUsed']).toBe(false);
+
+    expect(result['results'].map((serverResult) => serverResult['success'])).toEqual([
+      false,
+      false,
+    ]);
 
     return;
   });
