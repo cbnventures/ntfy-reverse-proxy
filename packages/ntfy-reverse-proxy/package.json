@@ -1,6 +1,6 @@
 {
   "name": "ntfy-reverse-proxy",
-  "version": "2.6.3",
+  "version": "2.6.4",
   "description": "Route webhooks and emails to ntfy through Cloudflare Workers, with automatic server failover",
   "keywords": [
     "ntfy",
@@ -84,12 +84,12 @@
     "node": "^22 || ^24 || ^26"
   },
   "dependencies": {
-    "@cbnventures/nova": "0.61.1",
+    "@cbnventures/nova": "0.62.1",
     "chalk": "6.0.0",
     "commander": "15.0.0",
     "prompts": "2.4.2",
     "wrangler": "4.151.0",
-    "zod": "4.4.3"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@cloudflare/vitest-pool-workers": "0.22.0",
@@ -98,7 +98,7 @@
     "@types/prompts": "2.4.9",
     "@vitest/coverage-v8": "4.1.12",
     "eslint": "9.39.5",
-    "glob": "13.0.6",
+    "glob": "15.0.3",
     "node-pty": "1.2.0-beta.14",
     "shx": "0.4.0",
     "tsx": "4.23.15",
