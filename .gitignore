@@ -252,7 +252,6 @@ firebase-debug.log
 ##########################
 #### Project Excludes ####
 ##########################
-!worker-configuration.d.ts
 wrangler.toml
 config.json
 tail-logs.jsonl
