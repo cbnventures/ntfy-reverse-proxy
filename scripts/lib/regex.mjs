@@ -1,12 +1,12 @@
 /**
- * Lib - Regex - Pattern Cloudflare API Token.
+ * Lib - Regex - Pattern Env Line.
  *
- * Captures the CLOUDFLARE_API_TOKEN value from a .env file, tolerating optional
- * single or double quotes around the token so loadToken can read it back.
+ * Matches one KEY=value line of a .env file, the same pattern Nova's
+ * Bootstrap.loadEnv uses, so "export KEY=value" lines never match.
  *
- * @since 2.0.0
+ * @since 0.0.0
  */
-export const PATTERN_CLOUDFLARE_API_TOKEN = /CLOUDFLARE_API_TOKEN=["']?([^\s"']+)["']?/;
+export const PATTERN_ENV_LINE = /^([A-Z_][A-Z0-9_]*)=([\s\S]*)$/;
 
 /**
  * Lib - Regex - Pattern Line Break.
@@ -27,3 +27,33 @@ export const PATTERN_LINE_BREAK = /\r?\n/;
  * @since 0.0.0
  */
 export const PATTERN_PLAIN_COMMAND_ARGUMENT = /^[\w./:=@-]+$/;
+
+/**
+ * Lib - Regex - Pattern Temp File Random Part.
+ *
+ * Matches the 12 hex characters writePrivateFile puts in its temporary file
+ * names, so the stale temp sweep only ever removes its own leftovers.
+ *
+ * @since 0.0.0
+ */
+export const PATTERN_TEMP_FILE_RANDOM_PART = /^[0-9a-f]{12}$/;
+
+/**
+ * Lib - Regex - Pattern Cloudflare Account ID.
+ *
+ * Matches a Cloudflare account ID, 32 hexadecimal characters, so a configured
+ * CLOUDFLARE_ACCOUNT_ID is checked before tail uses it.
+ *
+ * @since 0.0.0
+ */
+export const PATTERN_CLOUDFLARE_ACCOUNT_ID = /^[0-9a-fA-F]{32}$/;
+
+/**
+ * Lib - Regex - Pattern Control Character.
+ *
+ * Matches one C0 control, DEL, or C1 control character, so account names from
+ * Cloudflare print as plain text.
+ *
+ * @since 0.0.0
+ */
+export const PATTERN_CONTROL_CHARACTER = /[\u0000-\u001f\u007f-\u009f]/;

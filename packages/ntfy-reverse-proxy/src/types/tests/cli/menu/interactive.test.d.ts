@@ -1,16 +1,19 @@
 import prompts from 'prompts';
 
-import type { vi } from 'vitest';
+import type { Mock, vi } from 'vitest';
 
 /**
  * Tests - CLI - Menu - Interactive - @cbnventures/nova/toolkit.
  *
  * @since 2.0.0
  */
-export type Tests_Cli_Menu_Interactive_CbnventuresNovaToolkit_Bootstrap_GetConfigDir = ReturnType<typeof vi['fn']>;
+export type Tests_Cli_Menu_Interactive_CbnventuresNovaToolkit_Bootstrap_GetConfigSubdirPath = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_CbnventuresNovaToolkit_Bootstrap_IsValidConfigSubdirName = ReturnType<typeof vi['fn']>;
 
 export type Tests_Cli_Menu_Interactive_CbnventuresNovaToolkit_Bootstrap = {
-  getConfigDir: Tests_Cli_Menu_Interactive_CbnventuresNovaToolkit_Bootstrap_GetConfigDir;
+  getConfigSubdirPath: Tests_Cli_Menu_Interactive_CbnventuresNovaToolkit_Bootstrap_GetConfigSubdirPath;
+  isValidConfigSubdirName: Tests_Cli_Menu_Interactive_CbnventuresNovaToolkit_Bootstrap_IsValidConfigSubdirName;
 };
 
 export type Tests_Cli_Menu_Interactive_CbnventuresNovaToolkit_CliHeader_Render = ReturnType<typeof vi['fn']>;
@@ -46,6 +49,39 @@ export type Tests_Cli_Menu_Interactive_Chalk_ChalkDefault = Record<string, (inpu
 export type Tests_Cli_Menu_Interactive_ChalkIdentity_S = string;
 
 export type Tests_Cli_Menu_Interactive_ChalkIdentity_Returns = string;
+
+/**
+ * Tests - CLI - Menu - Interactive - ../../../cli/commands/config-io.js.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Cli_Menu_Interactive_CliCommandsConfigIoJs_CreateWorkerFolder = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_CliCommandsConfigIoJs_DeleteWorkerFolder = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_CliCommandsConfigIoJs_DiscoverConfigDirs = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_CliCommandsConfigIoJs_GetCreatedWorkerFolderMessage = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_CliCommandsConfigIoJs_GetDeleteWorkerFolderPrompt = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_CliCommandsConfigIoJs_GetDeployHint = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_CliCommandsConfigIoJs_GetMigrateSkippedMessage = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_CliCommandsConfigIoJs_GetWorkerFolderName = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_CliCommandsConfigIoJs_HasLegacyRootConfig = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_CliCommandsConfigIoJs_ListWorkerFolders = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_CliCommandsConfigIoJs_LoadEnvForConfig = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_CliCommandsConfigIoJs_MigrateLegacyRootConfig = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_CliCommandsConfigIoJs_RenameWorkerFolder = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_CliCommandsConfigIoJs_ResolveActiveConfigPath = ReturnType<typeof vi['fn']>;
 
 /**
  * Tests - CLI - Menu - Interactive - ../../../cli/commands/context.js.
@@ -113,6 +149,29 @@ export type Tests_Cli_Menu_Interactive_InteractiveMenu_OsTmpDir = string;
 export type Tests_Cli_Menu_Interactive_InteractiveMenu_TempDir1Path = string;
 
 export type Tests_Cli_Menu_Interactive_InteractiveMenu_TempDir2Path = string;
+
+/**
+ * Tests - CLI - Menu - Interactive - Interactive Menu - Add Context Offers Email Only With A Base Domain.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_AddContextOffersEmailOnlyWithABaseDomain_Prompts_Default = typeof prompts;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_AddContextOffersEmailOnlyWithABaseDomain_Prompts = {
+  default: Tests_Cli_Menu_Interactive_InteractiveMenu_AddContextOffersEmailOnlyWithABaseDomain_Prompts_Default;
+};
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_AddContextOffersEmailOnlyWithABaseDomain_PromptsDefaultUnknown = unknown;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_AddContextOffersEmailOnlyWithABaseDomain_MockPrompts = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_AddContextOffersEmailOnlyWithABaseDomain_SettingsModuleUnknown = unknown;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_AddContextOffersEmailOnlyWithABaseDomain_SettingsModule = Record<string, unknown>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_AddContextOffersEmailOnlyWithABaseDomain_GetSettings = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_AddContextOffersEmailOnlyWithABaseDomain_Call = Record<string, unknown>;
 
 /**
  * Tests - CLI - Menu - Interactive - Interactive Menu - Context Action Menu Includes Go Back As Last Choice.
@@ -323,6 +382,88 @@ export type Tests_Cli_Menu_Interactive_InteractiveMenu_HttpContextEditAddsASecre
 export type Tests_Cli_Menu_Interactive_InteractiveMenu_HttpContextEditAddsASecretPathAndLogsItsURL_Call = Record<string, unknown>;
 
 /**
+ * Tests - CLI - Menu - Interactive - Interactive Menu - Http Context Edit Logs The Workers Dev Secret Url Without A Base Domain.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_HttpContextEditLogsTheWorkersDevSecretUrlWithoutABaseDomain_Prompts_Default = typeof prompts;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_HttpContextEditLogsTheWorkersDevSecretUrlWithoutABaseDomain_Prompts = {
+  default: Tests_Cli_Menu_Interactive_InteractiveMenu_HttpContextEditLogsTheWorkersDevSecretUrlWithoutABaseDomain_Prompts_Default;
+};
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_HttpContextEditLogsTheWorkersDevSecretUrlWithoutABaseDomain_PromptsDefaultUnknown = unknown;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_HttpContextEditLogsTheWorkersDevSecretUrlWithoutABaseDomain_MockPrompts = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_HttpContextEditLogsTheWorkersDevSecretUrlWithoutABaseDomain_SettingsModuleUnknown = unknown;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_HttpContextEditLogsTheWorkersDevSecretUrlWithoutABaseDomain_SettingsModule = Record<string, unknown>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_HttpContextEditLogsTheWorkersDevSecretUrlWithoutABaseDomain_GetSettings = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_HttpContextEditLogsTheWorkersDevSecretUrlWithoutABaseDomain_ToolkitModuleUnknown = unknown;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_HttpContextEditLogsTheWorkersDevSecretUrlWithoutABaseDomain_ToolkitModule = Record<string, unknown>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_HttpContextEditLogsTheWorkersDevSecretUrlWithoutABaseDomain_Logger = Record<string, ReturnType<typeof vi['fn']>>;
+
+/**
+ * Tests - CLI - Menu - Interactive - Interactive Menu - Manages Worker Folders.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ManagesWorkerFolders_Prompts_Default = typeof prompts;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ManagesWorkerFolders_Prompts = {
+  default: Tests_Cli_Menu_Interactive_InteractiveMenu_ManagesWorkerFolders_Prompts_Default;
+};
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ManagesWorkerFolders_PromptsDefaultUnknown = unknown;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ManagesWorkerFolders_MockPrompts = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ManagesWorkerFolders_ConfigIoUnknown = unknown;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ManagesWorkerFolders_ConfigIo = Record<string, unknown>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ManagesWorkerFolders_ToolkitUnknown = unknown;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ManagesWorkerFolders_Toolkit = Record<string, unknown>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ManagesWorkerFolders_Logger = Record<string, ReturnType<typeof vi['fn']>>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ManagesWorkerFolders_HasLegacyRootConfig = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ManagesWorkerFolders_MigrateLegacyRootConfig = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ManagesWorkerFolders_ListWorkerFolders = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ManagesWorkerFolders_RenameWorkerFolder = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ManagesWorkerFolders_DeleteWorkerFolder = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ManagesWorkerFolders_DiscoverConfigDirs = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ManagesWorkerFolders_ResolveActiveConfigPath = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ManagesWorkerFolders_MigratePrompt = Record<string, unknown>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ManagesWorkerFolders_MigrateValidator = (value: unknown) => boolean | string;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ManagesWorkerFolders_DeleteConfirmPrompt = Record<string, unknown>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ManagesWorkerFolders_GetDeleteWorkerFolderPrompt = Mock;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ManagesWorkerFolders_DeletePickPrompt = Record<string, unknown>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ManagesWorkerFolders_ManagePrompt = Record<string, unknown>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ManagesWorkerFolders_ExpectedMigratedPath = string;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_ManagesWorkerFolders_ExpectedRenamedPath = string;
+
+/**
  * Tests - CLI - Menu - Interactive - Interactive Menu - Selects Config From Multiple Directories.
  *
  * @since 2.0.0
@@ -359,6 +500,78 @@ export type Tests_Cli_Menu_Interactive_InteractiveMenu_ServerActionMenuIncludesG
 export type Tests_Cli_Menu_Interactive_InteractiveMenu_ServerActionMenuIncludesGoBackAsLastChoice_Choices = Record<string, unknown>[];
 
 export type Tests_Cli_Menu_Interactive_InteractiveMenu_ServerActionMenuIncludesGoBackAsLastChoice_LastChoice = Record<string, unknown>;
+
+/**
+ * Tests - CLI - Menu - Interactive - Interactive Menu - Settings Accept An Empty Base Domain For Workers Dev.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SettingsAcceptAnEmptyBaseDomainForWorkersDev_Prompts_Default = typeof prompts;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SettingsAcceptAnEmptyBaseDomainForWorkersDev_Prompts = {
+  default: Tests_Cli_Menu_Interactive_InteractiveMenu_SettingsAcceptAnEmptyBaseDomainForWorkersDev_Prompts_Default;
+};
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SettingsAcceptAnEmptyBaseDomainForWorkersDev_PromptsDefaultUnknown = unknown;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SettingsAcceptAnEmptyBaseDomainForWorkersDev_MockPrompts = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SettingsAcceptAnEmptyBaseDomainForWorkersDev_SettingsModuleUnknown = unknown;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SettingsAcceptAnEmptyBaseDomainForWorkersDev_SettingsModule = Record<string, unknown>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SettingsAcceptAnEmptyBaseDomainForWorkersDev_GetSettings = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SettingsAcceptAnEmptyBaseDomainForWorkersDev_UpdateSettings = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SettingsAcceptAnEmptyBaseDomainForWorkersDev_Call = Record<string, unknown>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SettingsAcceptAnEmptyBaseDomainForWorkersDev_Validate = (value: string) => boolean | string;
+
+/**
+ * Tests - CLI - Menu - Interactive - Interactive Menu - Switches And Handles Folder Edge Cases.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SwitchesAndHandlesFolderEdgeCases_Prompts_Default = typeof prompts;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SwitchesAndHandlesFolderEdgeCases_Prompts = {
+  default: Tests_Cli_Menu_Interactive_InteractiveMenu_SwitchesAndHandlesFolderEdgeCases_Prompts_Default;
+};
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SwitchesAndHandlesFolderEdgeCases_PromptsDefaultUnknown = unknown;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SwitchesAndHandlesFolderEdgeCases_MockPrompts = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SwitchesAndHandlesFolderEdgeCases_ConfigIoUnknown = unknown;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SwitchesAndHandlesFolderEdgeCases_ConfigIo = Record<string, unknown>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SwitchesAndHandlesFolderEdgeCases_ToolkitUnknown = unknown;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SwitchesAndHandlesFolderEdgeCases_Toolkit = Record<string, unknown>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SwitchesAndHandlesFolderEdgeCases_Logger = Record<string, ReturnType<typeof vi['fn']>>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SwitchesAndHandlesFolderEdgeCases_CreateWorkerFolder = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SwitchesAndHandlesFolderEdgeCases_DiscoverConfigDirs = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SwitchesAndHandlesFolderEdgeCases_HasLegacyRootConfig = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SwitchesAndHandlesFolderEdgeCases_ListWorkerFolders = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SwitchesAndHandlesFolderEdgeCases_DeleteWorkerFolder = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SwitchesAndHandlesFolderEdgeCases_ResolveActiveConfigPath = ReturnType<typeof vi['fn']>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SwitchesAndHandlesFolderEdgeCases_CreatePrompt = Record<string, unknown>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SwitchesAndHandlesFolderEdgeCases_CreateValidator = (value: unknown) => boolean | string;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SwitchesAndHandlesFolderEdgeCases_RenamePrompt = Record<string, unknown>;
+
+export type Tests_Cli_Menu_Interactive_InteractiveMenu_SwitchesAndHandlesFolderEdgeCases_RenameValidator = (value: unknown) => boolean | string;
 
 /**
  * Tests - CLI - Menu - Interactive - Prompts.

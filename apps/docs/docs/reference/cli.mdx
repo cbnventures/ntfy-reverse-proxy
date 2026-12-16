@@ -14,18 +14,37 @@ tags:
   - cli
 ---
 
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 import { Terminology } from '@cbnventures/docusaurus-preset-nova/blocks';
 
 Use the CLI to manage `config.json`, validate settings, generate `wrangler.toml`, and deploy to Cloudflare Workers.
 
 ## Overview
 
-The CLI manages the `config.json` file that the Cloudflare <Terminology title="The proxy itself, running on your Cloudflare account" to="/docs/reference/terminology#how-it-works">Worker</Terminology> reads at runtime. You can run it in two ways:
+The CLI manages the `config.json` file that the Cloudflare <Terminology title="The proxy itself, running on your Cloudflare account" to="/docs/reference/terminology#how-it-works">Worker</Terminology> reads at runtime. Run `npx ntfy-reverse-proxy` without installing anything in two ways:
 
-- **Interactive mode** — `nrp` (no arguments) launches a TUI menu.
-- **Direct commands** — `nrp <command>` for scripting and automation.
+- **Interactive mode** — `npx ntfy-reverse-proxy` (no arguments) launches a TUI menu.
+- **Direct commands** — `npx ntfy-reverse-proxy <command>` for scripting and automation.
 
-`ntfy-reverse-proxy` and `nrp` are registered as CLI aliases. To run it once without installing, use `npx ntfy-reverse-proxy`.
+If you prefer to install it globally (`npm install -g ntfy-reverse-proxy`), you can run `ntfy-reverse-proxy` or the short `nrp` alias directly.
+
+<Tabs groupId="install-state">
+  <TabItem value="npx" label="npx (no install)" default>
+
+    ```bash
+    npx ntfy-reverse-proxy
+    ```
+
+  </TabItem>
+  <TabItem value="global" label="Optional global install (ntfy-reverse-proxy / nrp)">
+
+    ```bash
+    nrp
+    ```
+
+  </TabItem>
+</Tabs>
 
 When working inside a clone of the repository, the same CLI is available as `npm run manage` and `npm run manage <command>`.
 
@@ -37,6 +56,8 @@ When launched without arguments, the CLI presents a menu with these options:
 - **Manage Contexts** — Manage notification <Terminology title="One alert source: its address, interpreter, and topic" to="/docs/reference/terminology#how-it-works">contexts</Terminology> (submenu: add, edit, remove).
 - **Settings** — View and update global settings (<Terminology title="The proxy itself, running on your Cloudflare account" to="/docs/reference/terminology#how-it-works">worker</Terminology> name, <Terminology title="The domain every context subdomain lives under" to="/docs/reference/terminology#cloudflare-setup">base domain</Terminology>, <Terminology title="Shows what happened inside the proxy, secrets masked" to="/docs/reference/terminology#configuration">debug output</Terminology>).
 - **Deploy** — Validate config, verify Cloudflare permissions, create <Terminology title="Remembers Statuspage incidents so you aren't told twice" to="/docs/reference/terminology#cloudflare-setup">KV namespace</Terminology>, generate `wrangler.toml`, deploy the <Terminology title="The proxy itself, running on your Cloudflare account" to="/docs/reference/terminology#how-it-works">worker</Terminology>, and configure email routing — all in one step.
+- **Switch Worker Folder** — Pick another <Terminology title="One folder of settings per Worker" to="/docs/reference/terminology#configuration">worker folder</Terminology> (each listed as its name and path, with the one in use marked "(current)"), create a new one under `~/.config/ntfy-reverse-proxy/<name>/`, or choose **Go back** to keep the current one.
+- **Manage Worker Folders** — Submenu with Move Old Config Files into a Worker Folder, Rename Worker Folder, Delete Worker Folder, and Go back. Delete asks first and warns that the folder's `.env` goes too.
 - **Exit** — Exit the CLI.
 
 The interactive menu uses `prompts` for terminal UI. It walks you through each field with validation.
@@ -65,8 +86,25 @@ The interactive menu uses `prompts` for terminal UI. It walks you through each f
 ## Commands
 
 :::info
-Changes to `config.json` reach the <Terminology title="The proxy itself, running on your Cloudflare account" to="/docs/reference/terminology#how-it-works">Worker</Terminology> only after the next deploy. That's why `server remove`, `context remove`, and the menu's **Remove** and **Settings** remind you to run `nrp deploy`.
+Changes to `config.json` reach the <Terminology title="The proxy itself, running on your Cloudflare account" to="/docs/reference/terminology#how-it-works">Worker</Terminology> only after the next deploy. That's why `server remove`, `context remove`, and the menu's **Remove** and **Settings** remind you to run `npx ntfy-reverse-proxy deploy`. When the change was made in a worker folder, the reminder adds `--worker <name>` so it deploys the same Worker.
 :::
+
+All configuration and deployment commands (`server remove`, `context remove`, `validate`, `generate`, and `deploy`) accept:
+
+- `-c, --config <path>` — Path to a specific `config.json` file.
+- `-w, --worker <name>` — Worker folder to use (e.g., `npx ntfy-reverse-proxy deploy --worker production`).
+
+Without `-c` or `-w`, a command uses the first `config.json` found in the order under [Config File Resolution](#config-file-resolution). When more than one exists, it prints which one it used (for example, `Using worker folder "client-a" at "…". 2 worker folders exist; add "--worker <name>" to pick one.`) so you can add `--worker <name>` to pick another. The note goes to standard error, so output you pipe elsewhere stays clean. A `--worker` name that doesn't exist stops with `Worker folder "<name>" does not exist.` and points you to `npx ntfy-reverse-proxy worker list`, without creating anything.
+
+### `worker`
+
+Manage <Terminology title="One folder of settings per Worker" to="/docs/reference/terminology#configuration">worker folders</Terminology> under `~/.config/ntfy-reverse-proxy/<name>/` so one computer can look after several independent <Terminology title="The proxy itself, running on your Cloudflare account" to="/docs/reference/terminology#how-it-works">Workers</Terminology>. Each folder holds one Worker's `config.json`, `.env`, and `wrangler.toml`. Names use 1 to 64 lowercase letters, digits, hyphens, or underscores, start with a letter or digit, and can't be a Windows reserved name such as `con` or `nul`.
+
+- `npx ntfy-reverse-proxy worker list` — List worker folders as name and path. The one commands use by default is marked `(current)`.
+- `npx ntfy-reverse-proxy worker create <name>` — Create a worker folder with a starter `config.json` whose `worker_name` matches `<name>`.
+- `npx ntfy-reverse-proxy worker migrate [target]` — Move old config files (`config.json`, `.env`, `wrangler.toml`, `.wrangler`) from the shared folder `~/.config/ntfy-reverse-proxy/` into a worker folder (defaults to `default`) without overwriting existing entries. If that folder already has a `config.json` or `.env`, nothing moves and the CLI names the files it left, so a `config.json` never ends up apart from its `.env`.
+- `npx ntfy-reverse-proxy worker rename <old> <new>` — Rename a worker folder.
+- `npx ntfy-reverse-proxy worker delete <name> [-y|--yes]` — Delete a worker folder and everything in it, including its `.env` (the Cloudflare API token and any other secrets). The deployed Worker stays on Cloudflare. Asks first in a terminal, marking the folder "(currently in use)" when commands use it by default; pass `--yes` in scripts.
 
 ### `server remove <name>`
 
@@ -91,7 +129,7 @@ Prints each error it finds, and exits with code 1 when the config is invalid.
 Generates a `wrangler.toml` file from the config and writes it next to your `config.json`, plus a <Terminology title="The proxy itself, running on your Cloudflare account" to="/docs/reference/terminology#how-it-works">Worker</Terminology> entry and a copy of the config in `.wrangler/ntfy-reverse-proxy/` beside it. The generated `wrangler.toml` includes:
 
 - <Terminology title="The proxy itself, running on your Cloudflare account" to="/docs/reference/terminology#how-it-works">Worker</Terminology> name, compatibility date, and main entry pointing to the generated entry, which imports the Worker included with the installed package
-- Routes array with `{context-id}.{base_domain}` patterns for each HTTP <Terminology title="One alert source: its address, interpreter, and topic" to="/docs/reference/terminology#how-it-works">context</Terminology>
+- Routes array with `{context-id}.{base_domain}` patterns for each HTTP <Terminology title="One alert source: its address, interpreter, and topic" to="/docs/reference/terminology#how-it-works">context</Terminology>, or `workers_dev = true` and no routes when there is no base domain
 - Email routing section showing required forwarding addresses for email <Terminology title="One alert source: its address, interpreter, and topic" to="/docs/reference/terminology#how-it-works">contexts</Terminology>
 - No <Terminology title="Remembers Statuspage incidents so you aren't told twice" to="/docs/reference/terminology#cloudflare-setup">KV namespace</Terminology> binding, which only `deploy` adds after it creates or finds the namespace
 
@@ -99,25 +137,30 @@ Generates a `wrangler.toml` file from the config and writes it next to your `con
 
 Runs the full deployment pipeline:
 
-1. Resolves the Cloudflare API token from `CLOUDFLARE_API_TOKEN` in the environment or a `.env` file. When none works, **Deploy** in the interactive menu prompts for one and saves it to the `.env` file in your config directory, while `nrp deploy` stops with an error.
+1. Resolves the Cloudflare API token from the `.env` next to the active `config.json`, or from `CLOUDFLARE_API_TOKEN` in your shell when that `.env` doesn't have it. When neither works, **Deploy** in the interactive menu prompts for one and saves it (`0600`) to `.env` inside the active worker folder, while `npx ntfy-reverse-proxy deploy` stops with an error.
 2. Validates config integrity.
-3. Verifies Cloudflare API permissions (Workers, KV, and optionally Email Routing).
+3. Finds the Cloudflare account (from the base domain's zone, or without one from `CLOUDFLARE_ACCOUNT_ID` or the token's accounts, then looks up the workers.dev subdomain and stops if there is none) and verifies API permissions (Workers Scripts and KV, plus Workers Routes and Email Routing with a base domain).
 4. Creates or locates a <Terminology title="Remembers Statuspage incidents so you aren't told twice" to="/docs/reference/terminology#cloudflare-setup">KV namespace</Terminology> for Statuspage deduplication and session tokens.
 5. Generates `wrangler.toml`.
 6. Deploys the <Terminology title="The proxy itself, running on your Cloudflare account" to="/docs/reference/terminology#how-it-works">worker</Terminology> via Wrangler.
 7. Configures <Terminology title="Lets an email address trigger the proxy like a webhook" to="/docs/reference/terminology#cloudflare-setup">Cloudflare Email Routing</Terminology> rules for email <Terminology title="One alert source: its address, interpreter, and topic" to="/docs/reference/terminology#how-it-works">contexts</Terminology> (if any).
-8. Prints a summary of deployed URLs and email addresses.
+8. Prints a summary of deployed URLs (paths on the workers.dev address when there is no base domain) and email addresses.
 
 ## Config File Resolution
 
-The CLI looks for config files in this order:
+When neither `-c, --config <path>` nor `-w, --worker <name>` is passed, the CLI looks for `config.json` in this order:
 
 1. Current working directory.
 2. Project root directory.
-3. Platform-specific config directory.
+3. The shared folder `~/.config/ntfy-reverse-proxy/`, where older versions kept it.
+4. Each worker folder (`~/.config/ntfy-reverse-proxy/<name>/config.json`).
 
-If no `config.json` is found, the CLI copies the starter template bundled with the npm package to the default config directory. When `nrp` opens the interactive menu and finds `config.json` in more than one of these places, it asks which one to use, while commands use the first one found.
+If no `config.json` is found, the CLI seeds the starter template bundled with the npm package into the `default` worker folder (`~/.config/ntfy-reverse-proxy/default/config.json`) and says so: `Created worker folder "default" at "…".` The new file, like every `config.json` the CLI writes, is readable only by your user account (`0600`). When `npx ntfy-reverse-proxy` opens the interactive menu and finds `config.json` in more than one location, it prompts you to pick one or create a new worker folder, while direct commands use the first one found.
 
 :::tip
-The CLI also checks for `.env` files in the same locations and loads environment variables from the first one found. The `CLOUDFLARE_API_TOKEN` variable is used for deployment.
+The `.env` next to the active `config.json` wins; a shell variable is used only when that `.env` doesn't have the key. Any `.env` other than the one next to the active `config.json` is never used, so each worker folder keeps its own `CLOUDFLARE_API_TOKEN`. Moving, renaming, or deleting a worker folder moves or deletes its `.env` with it. If the shared `~/.config/ntfy-reverse-proxy/.env` still has `CLOUDFLARE_API_TOKEN` and the worker folder's `.env` doesn't, the CLI prints a one-line reminder with both paths so you can move it.
+:::
+
+:::note[Where worker folders live]
+Paths on this page use the macOS and Linux location, `~/.config/ntfy-reverse-proxy/`. When `XDG_CONFIG_HOME` is set, the CLI uses `$XDG_CONFIG_HOME/ntfy-reverse-proxy/` instead. On Windows, it's `%APPDATA%\ntfy-reverse-proxy\`.
 :::

@@ -165,8 +165,29 @@ import type {
   Tests_Worker_Index_MockEmailConfig,
   Tests_Worker_Index_MockEmailConfigWithAllowedFrom,
   Tests_Worker_Index_MockEmailConfigWithErrorTopicAndErrorEvents,
+  Tests_Worker_Index_MockWorkersDevConfig,
+  Tests_Worker_Index_MockWorkersDevConfigWithSecretPath,
+  Tests_Worker_Index_MockWorkersDevConfigWithSession,
   Tests_Worker_Index_Outbox,
   Tests_Worker_Index_SendResult,
+  Tests_Worker_Index_WorkersDevRouting_AnswersAnUnknownOrMissingPathSegmentWith404_Responses,
+  Tests_Worker_Index_WorkersDevRouting_ChecksTheSecretPathAfterTheContextSegment_Accepted,
+  Tests_Worker_Index_WorkersDevRouting_ChecksTheSecretPathAfterTheContextSegment_MockFetch,
+  Tests_Worker_Index_WorkersDevRouting_ChecksTheSecretPathAfterTheContextSegment_Rejected,
+  Tests_Worker_Index_WorkersDevRouting_ChecksTheSecretPathAfterTheContextSegment_RejectedBodies,
+  Tests_Worker_Index_WorkersDevRouting_ChecksTheSecretPathAfterTheContextSegment_Unknown,
+  Tests_Worker_Index_WorkersDevRouting_ChecksTheSecretPathAfterTheContextSegment_UnknownBody,
+  Tests_Worker_Index_WorkersDevRouting_HandsOutSessionTokensOnTheContextSessionPath_Body,
+  Tests_Worker_Index_WorkersDevRouting_HandsOutSessionTokensOnTheContextSessionPath_Response,
+  Tests_Worker_Index_WorkersDevRouting_KeepsHostRoutingOnTheCustomDomain_Responses,
+  Tests_Worker_Index_WorkersDevRouting_KeepsTheContextSegmentAndRedactsTheSecretInErrorAttachments_AttachmentBody,
+  Tests_Worker_Index_WorkersDevRouting_KeepsTheContextSegmentAndRedactsTheSecretInErrorAttachments_AttachmentInit,
+  Tests_Worker_Index_WorkersDevRouting_KeepsTheContextSegmentAndRedactsTheSecretInErrorAttachments_AttachmentText,
+  Tests_Worker_Index_WorkersDevRouting_KeepsTheContextSegmentAndRedactsTheSecretInErrorAttachments_MockFetch,
+  Tests_Worker_Index_WorkersDevRouting_KeepsTheContextSegmentAndRedactsTheSecretInErrorAttachments_Response,
+  Tests_Worker_Index_WorkersDevRouting_LetsALocalhostContextHeaderNameTheContextWithoutABaseDomain_Responses,
+  Tests_Worker_Index_WorkersDevRouting_RedirectsPlainHttpOnWorkersDevToHttps_Response,
+  Tests_Worker_Index_WorkersDevRouting_RoutesARequestByTheFirstPathSegment_Responses,
 } from '../../types/tests/worker/index.test.d.ts';
 
 /**
@@ -1780,6 +1801,235 @@ describe('handleEmail', () => {
       debug: 'fatal_email_error',
       error: 'Durable Object unavailable',
     }));
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - Worker - Mock Workers Dev Config.
+ *
+ * @since 2.7.0
+ */
+const mockWorkersDevConfig: Tests_Worker_Index_MockWorkersDevConfig = {
+  ...mockConfig,
+  settings: {
+    worker_name: 'test-worker',
+    show_response_output: false,
+  },
+};
+
+/**
+ * Tests - Worker - Mock Workers Dev Config With Secret Path.
+ *
+ * @since 2.7.0
+ */
+const mockWorkersDevConfigWithSecretPath: Tests_Worker_Index_MockWorkersDevConfigWithSecretPath = {
+  ...mockConfigWithSecretPath,
+  settings: mockWorkersDevConfig['settings'],
+};
+
+/**
+ * Tests - Worker - Mock Workers Dev Config With Session.
+ *
+ * @since 2.7.0
+ */
+const mockWorkersDevConfigWithSession: Tests_Worker_Index_MockWorkersDevConfigWithSession = {
+  ...mockConfigWithSession,
+  settings: mockWorkersDevConfig['settings'],
+};
+
+/**
+ * Tests - Worker - Workers Dev Routing.
+ *
+ * @since 2.7.0
+ */
+describe('workersDevRouting', () => {
+  it('routes a request by the first path segment', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('ok', { status: 200 })));
+
+    const responses: Tests_Worker_Index_WorkersDevRouting_RoutesARequestByTheFirstPathSegment_Responses = await Promise.all([
+      'https://test-worker.team.workers.dev/abc123',
+      'https://test-worker.team.workers.dev/abc123/',
+      'https://test-worker.team.workers.dev/abc123/any/path',
+    ].map((url) => handleRequest(new Request(url, {
+      method: 'POST',
+      body: 'Hello world',
+    }), mockWorkersDevConfig, undefined, outbox)));
+
+    expect(responses.map((response) => response['status'])).toEqual([
+      200,
+      200,
+      200,
+    ]);
+
+    return;
+  });
+
+  it('answers an unknown or missing path segment with 404', async () => {
+    const responses: Tests_Worker_Index_WorkersDevRouting_AnswersAnUnknownOrMissingPathSegmentWith404_Responses = await Promise.all([
+      'https://test-worker.team.workers.dev/',
+      'https://test-worker.team.workers.dev/unknown',
+      'https://abc123.team.workers.dev/',
+    ].map((url) => handleRequest(new Request(url, {
+      method: 'POST',
+      body: 'Hello world',
+    }), mockWorkersDevConfig, undefined, outbox)));
+
+    expect(responses.map((response) => response['status'])).toEqual([
+      404,
+      404,
+      404,
+    ]);
+
+    return;
+  });
+
+  it('checks the secret path after the context segment', async () => {
+    const mockFetch: Tests_Worker_Index_WorkersDevRouting_ChecksTheSecretPathAfterTheContextSegment_MockFetch = vi.fn().mockResolvedValue(new Response('ok', { status: 200 }));
+
+    vi.stubGlobal('fetch', mockFetch);
+
+    const accepted: Tests_Worker_Index_WorkersDevRouting_ChecksTheSecretPathAfterTheContextSegment_Accepted = await Promise.all([
+      '/statushook/inbound/k3j9x0q2m7v4b8n1c6z5l0p9w2e7r4t1y8u3i6o0a5s2d9f4',
+      '/statushook/inbound/k3j9x0q2m7v4b8n1c6z5l0p9w2e7r4t1y8u3i6o0a5s2d9f4/',
+    ].map((path) => handleRequest(new Request(`https://test-worker.team.workers.dev${path}`, {
+      method: 'POST',
+      body: 'Status update',
+    }), mockWorkersDevConfigWithSecretPath, undefined, outbox)));
+    const rejected: Tests_Worker_Index_WorkersDevRouting_ChecksTheSecretPathAfterTheContextSegment_Rejected = await Promise.all([
+      '/statushook',
+      '/statushook/',
+      '/statushook/inbound/wrong',
+      '/statushook//inbound/k3j9x0q2m7v4b8n1c6z5l0p9w2e7r4t1y8u3i6o0a5s2d9f4',
+      '/statushook/statushook/inbound/k3j9x0q2m7v4b8n1c6z5l0p9w2e7r4t1y8u3i6o0a5s2d9f4',
+    ].map((path) => handleRequest(new Request(`https://test-worker.team.workers.dev${path}`, {
+      method: 'POST',
+      body: 'Probe',
+    }), mockWorkersDevConfigWithSecretPath, undefined, outbox)));
+    const unknown: Tests_Worker_Index_WorkersDevRouting_ChecksTheSecretPathAfterTheContextSegment_Unknown = await handleRequest(new Request('https://test-worker.team.workers.dev/statushook', {
+      method: 'POST',
+      body: 'Probe',
+    }), mockWorkersDevConfig, undefined, outbox);
+    const unknownBody: Tests_Worker_Index_WorkersDevRouting_ChecksTheSecretPathAfterTheContextSegment_UnknownBody = await unknown.text();
+    const rejectedBodies: Tests_Worker_Index_WorkersDevRouting_ChecksTheSecretPathAfterTheContextSegment_RejectedBodies = await Promise.all(rejected.map((response) => response.text()));
+
+    expect(accepted.map((response) => response['status'])).toEqual([
+      200,
+      200,
+    ]);
+
+    // A wrong secret path answers exactly like a context that doesn't exist.
+    for (const response of rejected) {
+      expect(response['status']).toBe(404);
+
+      expect([...response['headers'].entries()]).toEqual([...unknown['headers'].entries()]);
+    }
+
+    expect(rejectedBodies).toEqual(rejected.map(() => unknownBody));
+
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+
+    return;
+  });
+
+  it('hands out session tokens on the context session path', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('ok', { status: 200 })));
+
+    const response: Tests_Worker_Index_WorkersDevRouting_HandsOutSessionTokensOnTheContextSessionPath_Response = await handleRequest(new Request('https://test-worker.team.workers.dev/sessioned/session', {
+      method: 'POST',
+      headers: { 'CF-Connecting-IP': '203.0.113.10' },
+    }), mockWorkersDevConfigWithSession, createMockKv(), outbox);
+    const body: Tests_Worker_Index_WorkersDevRouting_HandsOutSessionTokensOnTheContextSessionPath_Body = await response.json();
+
+    expect(response['status']).toBe(200);
+
+    expect(body['expires_in']).toBe(300);
+
+    return;
+  });
+
+  it('keeps the context segment and redacts the secret in error attachments', async () => {
+    const mockFetch: Tests_Worker_Index_WorkersDevRouting_KeepsTheContextSegmentAndRedactsTheSecretInErrorAttachments_MockFetch = vi.fn().mockResolvedValue(new Response('ok', { status: 200 }));
+
+    vi.stubGlobal('fetch', mockFetch);
+
+    const response: Tests_Worker_Index_WorkersDevRouting_KeepsTheContextSegmentAndRedactsTheSecretInErrorAttachments_Response = await handleRequest(new Request('https://test-worker.team.workers.dev/statusauth/inbound/k3j9x0q2m7v4b8n1c6z5l0p9w2e7r4t1y8u3i6o0a5s2d9f4?source=test', {
+      method: 'POST',
+      body: 'Bad auth',
+      headers: { Authorization: 'Bearer wrong' },
+    }), mockWorkersDevConfigWithSecretPath, undefined, outbox);
+    const attachmentInit: Tests_Worker_Index_WorkersDevRouting_KeepsTheContextSegmentAndRedactsTheSecretInErrorAttachments_AttachmentInit = mockFetch.mock.calls[0]![1];
+    const attachmentText: Tests_Worker_Index_WorkersDevRouting_KeepsTheContextSegmentAndRedactsTheSecretInErrorAttachments_AttachmentText = new TextDecoder().decode(attachmentInit['body'] as Tests_Worker_Index_WorkersDevRouting_KeepsTheContextSegmentAndRedactsTheSecretInErrorAttachments_AttachmentBody);
+
+    expect(response['status']).toBe(403);
+
+    expect(attachmentText).toContain('"url": "https://test-worker.team.workers.dev/statusauth/REDACTED?source=test"');
+
+    expect(attachmentText).not.toContain('k3j9x0q2m7v4b8n1c6z5l0p9w2e7r4t1y8u3i6o0a5s2d9f4');
+
+    return;
+  });
+
+  it('lets a localhost context header name the context without a base domain', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('ok', { status: 200 })));
+
+    const responses: Tests_Worker_Index_WorkersDevRouting_LetsALocalhostContextHeaderNameTheContextWithoutABaseDomain_Responses = await Promise.all([
+      new Request('http://localhost/inbound/k3j9x0q2m7v4b8n1c6z5l0p9w2e7r4t1y8u3i6o0a5s2d9f4', {
+        method: 'POST',
+        headers: { 'X-NRP-Context': 'statushook' },
+        body: 'Status update',
+      }),
+      new Request('http://localhost/statushook/inbound/k3j9x0q2m7v4b8n1c6z5l0p9w2e7r4t1y8u3i6o0a5s2d9f4', {
+        method: 'POST',
+        body: 'Status update',
+      }),
+      new Request('http://localhost/statushook/inbound/k3j9x0q2m7v4b8n1c6z5l0p9w2e7r4t1y8u3i6o0a5s2d9f4', {
+        method: 'POST',
+        headers: { 'X-NRP-Context': 'statushook' },
+        body: 'Status update',
+      }),
+    ].map((request) => handleRequest(request, mockWorkersDevConfigWithSecretPath, undefined, outbox)));
+
+    expect(responses.map((response) => response['status'])).toEqual([
+      200,
+      200,
+      404,
+    ]);
+
+    return;
+  });
+
+  it('redirects plain http on workers.dev to https', async () => {
+    const response: Tests_Worker_Index_WorkersDevRouting_RedirectsPlainHttpOnWorkersDevToHttps_Response = await handleRequest(new Request('http://test-worker.team.workers.dev/abc123', {
+      method: 'POST',
+      body: 'Hello world',
+    }), mockWorkersDevConfig, undefined, outbox);
+
+    expect(response['status']).toBe(301);
+
+    expect(response.headers.get('location')).toBe('https://test-worker.team.workers.dev/abc123');
+
+    return;
+  });
+
+  it('keeps host routing on the custom domain', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('ok', { status: 200 })));
+
+    const responses: Tests_Worker_Index_WorkersDevRouting_KeepsHostRoutingOnTheCustomDomain_Responses = await Promise.all([
+      'https://abc123.ntfy.example.com/unknown',
+      'https://unknown.ntfy.example.com/abc123',
+    ].map((url) => handleRequest(new Request(url, {
+      method: 'POST',
+      body: 'Hello world',
+    }), mockConfig, undefined, outbox)));
+
+    expect(responses.map((response) => response['status'])).toEqual([
+      200,
+      404,
+    ]);
 
     return;
   });

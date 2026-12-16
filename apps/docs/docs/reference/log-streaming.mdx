@@ -27,10 +27,12 @@ Stream real-time logs from your deployed <Terminology title="The proxy itself, r
 npm run tail
 ```
 
-This requires `CLOUDFLARE_API_TOKEN` to be set in the `.env` file in the project root, which the script uses to manage tail sessions. The stream outputs color-formatted log entries to the terminal and writes raw JSON lines to `tail-logs.jsonl` for later analysis.
+This requires `CLOUDFLARE_API_TOKEN`, which the script uses to manage tail sessions. The `.env` next to the active `config.json` wins; a shell variable is used only when that `.env` doesn't have the key. The stream outputs color-formatted log entries to the terminal and writes raw JSON lines to `tail-logs.jsonl` for later analysis.
 
-:::warning
-`wrangler tail` itself runs outside the project and doesn't read that `.env` file, so it also needs `wrangler login` (or `CLOUDFLARE_API_TOKEN` exported in your shell).
+`npm run tail` uses the same token; the deploy token's Workers Scripts: Edit already covers log streaming. A tail-only token needs just Account > Workers Tail > Read.
+
+:::note
+The script runs `wrangler tail` with the Wrangler version installed in the project, never one downloaded by `npx`. It hands Wrangler that same token, so a different `CLOUDFLARE_API_TOKEN` exported in your shell never replaces the worker's own token.
 :::
 
 ## Session Management
@@ -64,4 +66,14 @@ When a discarded notification's context has an `error_topic`, the proxy also sen
 
 ## Config Resolution
 
-The script discovers `config.json` from the current directory, project root, or XDG config directory, and asks which <Terminology title="The proxy itself, running on your Cloudflare account" to="/docs/reference/terminology#how-it-works">Worker</Terminology> to tail when it finds more than one. It uses the `worker_name` from your config to identify the correct <Terminology title="The proxy itself, running on your Cloudflare account" to="/docs/reference/terminology#how-it-works">Worker</Terminology> on Cloudflare, and the `base_domain` to find your account.
+The script picks `config.json` the same way the CLI does:
+
+1. `--config <path>` (or `-c`), when passed.
+2. `--worker <name>` (or `-w`), the worker folder `~/.config/ntfy-reverse-proxy/<name>/`, when passed.
+3. Otherwise it looks in the current directory, the project root, the shared folder `~/.config/ntfy-reverse-proxy/`, and each worker folder, and asks which <Terminology title="The proxy itself, running on your Cloudflare account" to="/docs/reference/terminology#how-it-works">Worker</Terminology> to tail when it finds more than one.
+
+```bash
+npm run tail -- --worker production
+```
+
+It reads `CLOUDFLARE_API_TOKEN` from the `.env` next to the chosen `config.json`. It uses the `worker_name` from your config to identify the correct <Terminology title="The proxy itself, running on your Cloudflare account" to="/docs/reference/terminology#how-it-works">Worker</Terminology> on Cloudflare. It finds your account from the `base_domain` zone or, without a base domain, from the accounts your token can reach; `CLOUDFLARE_ACCOUNT_ID` in that `.env`, or your shell, picks one when there are several.

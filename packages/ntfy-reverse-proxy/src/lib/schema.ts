@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { hasCustomDomain } from './context-url.js';
 import {
   LIB_REGEX_BASE_DOMAIN,
   LIB_REGEX_SECRET_PATH,
@@ -145,22 +146,24 @@ const contextSchema = z.discriminatedUnion('type', [
 /**
  * Lib - Schema - Settings Schema.
  *
- * Validates global settings such as the base domain and
- * whether response output should be displayed.
+ * Validates global settings such as the base domain and whether response output
+ * should be displayed. A missing or empty base domain serves the Worker on its
+ * free workers.dev address.
  *
  * @since 2.0.0
  */
 const settingsSchema = z.object({
   worker_name: z.string().min(1).regex(LIB_REGEX_WORKER_NAME, { message: 'Worker name must contain only lowercase alphanumeric characters and hyphens, and cannot start or end with a hyphen' }),
-  base_domain: z.string().min(1).regex(LIB_REGEX_BASE_DOMAIN, { message: 'Base domain must be a valid domain name (lowercase alphanumeric characters, hyphens, and dots)' }),
+  base_domain: z.string().refine((baseDomain) => baseDomain === '' || LIB_REGEX_BASE_DOMAIN.test(baseDomain) === true, { message: 'Base domain must be a valid domain name (lowercase alphanumeric characters, hyphens, and dots)' }).optional(),
   show_response_output: z.boolean(),
 });
 
 /**
  * Lib - Schema - Config Schema.
  *
- * Top-level schema that composes settings, servers, and
- * contexts into a single validated configuration object.
+ * Top-level schema that composes settings, servers, and contexts into a single
+ * validated configuration object. Email contexts need a custom domain, because
+ * Email Routing runs on a zone and workers.dev addresses can't receive email.
  *
  * @since 2.0.0
  */
@@ -168,6 +171,27 @@ const configSchema = z.object({
   servers: z.array(serverSchema),
   contexts: z.array(contextSchema),
   settings: settingsSchema,
+}).superRefine((config, refinementContext) => {
+  if (hasCustomDomain(config['settings']['base_domain']) === true) {
+    return;
+  }
+
+  config['contexts'].forEach((context, index) => {
+    if (context['type'] === 'email') {
+      refinementContext.addIssue({
+        code: 'custom',
+        message: `Email context "${context['id']}" needs a base domain, because workers.dev addresses can't receive email. Set settings.base_domain to a domain on your Cloudflare account.`,
+        path: [
+          'contexts',
+          index,
+        ],
+      });
+    }
+
+    return;
+  });
+
+  return;
 });
 
 /**
@@ -187,7 +211,45 @@ const cloudflareEnvelopeSchema = z.object({
   result: z.unknown(),
   result_info: z.object({
     cursor: z.string().optional(),
+    total_pages: z.number().optional(),
   }).nullish(),
+});
+
+/**
+ * Lib - Schema - Cloudflare Accounts Schema.
+ *
+ * Validates the accounts an API token can reach, so deploy can find the account
+ * when there is no zone to read it from.
+ *
+ * @since 2.7.0
+ */
+const cloudflareAccountsSchema = z.array(z.object({
+  id: z.string(),
+  name: z.string(),
+}));
+
+/**
+ * Lib - Schema - Cloudflare Token Verify Schema.
+ *
+ * Validates the token status from GET /user/tokens/verify and
+ * GET /accounts/{account_id}/tokens/verify, so deploy only accepts an active token.
+ *
+ * @since 2.7.0
+ */
+const cloudflareTokenVerifySchema = z.object({
+  status: z.string(),
+});
+
+/**
+ * Lib - Schema - Cloudflare Workers Subdomain Schema.
+ *
+ * Validates the account's workers.dev subdomain, the middle part of every
+ * "<worker>.<subdomain>.workers.dev" address.
+ *
+ * @since 2.7.0
+ */
+const cloudflareWorkersSubdomainSchema = z.object({
+  subdomain: z.string(),
 });
 
 /**
@@ -282,11 +344,14 @@ const dnsOverHttpsAnswerSchema = z.object({
 });
 
 export {
+  cloudflareAccountsSchema,
   cloudflareEmailRoutingRulesSchema,
   cloudflareEnvelopeSchema,
   cloudflareKvNamespaceSchema,
   cloudflareKvNamespacesSchema,
+  cloudflareTokenVerifySchema,
   cloudflareWorkerDomainsSchema,
+  cloudflareWorkersSubdomainSchema,
   cloudflareZonesSchema,
   configSchema,
   contextSchema,

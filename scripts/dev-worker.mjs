@@ -1,6 +1,5 @@
 import { spawn } from 'node:child_process';
 import {
-  existsSync,
   mkdirSync,
   readFileSync,
   realpathSync,
@@ -12,7 +11,11 @@ import {
 } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { buildWindowsCommandLine } from './lib/windows-command.mjs';
+import { buildWranglerDevEnv, readTokenBesideConfig } from './lib/env-file.mjs';
+import { writePrivateFile } from './lib/private-file.mjs';
+import { findConfigPaths, parseConfigArgs, selectConfigPath } from './lib/worker-config.mjs';
+import { buildRoutingLines } from './lib/workers-dev.mjs';
+import { buildWranglerSpawn } from './lib/wrangler-spawn.mjs';
 
 /**
  * Dev Worker - Toolkit.
@@ -75,26 +78,37 @@ const APP_NAME = 'ntfy-reverse-proxy';
 /**
  * Dev Worker - Resolve Config JSON.
  *
- * Searches for config.json in the project root, then the XDG
- * config directory, and returns the first match.
+ * Picks config.json the way the CLI does: "--config <path>", then
+ * "--worker <name>" (or "-w"), then the working directory, project root,
+ * shared folder, and worker folders, noting which one is used when several exist.
  *
  * @returns {string | undefined}
  *
  * @since 2.0.0
  */
 function resolveConfigJson() {
-  const localPath = join(projectRoot, 'config.json');
-  const xdgPath = join(bootstrap.getConfigDir(APP_NAME), 'config.json');
+  try {
+    const options = parseConfigArgs(process.argv.slice(2));
+    const configPath = selectConfigPath(bootstrap, APP_NAME, options);
 
-  if (existsSync(localPath) === true) {
-    return localPath;
+    if (
+      configPath !== undefined
+      && options.config === undefined
+      && options.worker === undefined
+    ) {
+      const configCount = findConfigPaths(bootstrap, APP_NAME)['length'];
+
+      if (configCount > 1) {
+        logger.info(`Using "${configPath}". ${String(configCount)} config files exist; add "--worker <name>" or "--config <path>" to pick one.`);
+      }
+    }
+
+    return configPath;
+  } catch (error) {
+    logger.error((error instanceof Error) ? error['message'] : String(error));
+
+    process.exit(1);
   }
-
-  if (existsSync(xdgPath) === true) {
-    return xdgPath;
-  }
-
-  return undefined;
 }
 
 /**
@@ -165,21 +179,12 @@ function generateWranglerToml(configJsonPath, outputPath) {
   const httpContexts = contexts.filter((context) => context['type'] === 'http');
   const emailContexts = contexts.filter((context) => context['type'] === 'email');
 
-  const routeLines = httpContexts.map((context) => {
-    return `  { pattern = "${context['id']}.${settings['base_domain']}", custom_domain = true },`;
-  });
-
   const lines = [
     `name = "${settings['worker_name']}"`,
     'main = ".wrangler/ntfy-reverse-proxy/worker.js"',
     `compatibility_date = "${compatibilityDate}"`,
     '',
-    '################',
-    '#### Routes ####',
-    '################',
-    'routes = [',
-    ...routeLines,
-    ']',
+    ...buildRoutingLines(settings['base_domain'], httpContexts.map((context) => context['id'])),
   ];
 
   if (emailContexts['length'] > 0) {
@@ -207,7 +212,8 @@ function generateWranglerToml(configJsonPath, outputPath) {
   lines.push('tag = "v1"');
   lines.push('new_sqlite_classes = ["DeliveryOutbox"]');
 
-  writeFileSync(join(bundleDir, 'config.json'), `${JSON.stringify(config, null, 2)}\n`);
+  // The bundled copy holds ntfy server tokens, so only its owner may read it.
+  writePrivateFile(join(bundleDir, 'config.json'), `${JSON.stringify(config, null, 2)}\n`);
   writeFileSync(join(bundleDir, 'worker.js'), `${entryLines.join('\n')}\n`);
   writeFileSync(outputPath, `${lines.join('\n')}\n`);
 
@@ -228,7 +234,7 @@ function resolveWranglerConfig() {
   const configJsonPath = resolveConfigJson();
 
   if (configJsonPath === undefined) {
-    logger.error('No config.json found. Copy config.sample.json to config.json and configure it.');
+    logger.error(`No config.json found. Run "npx ${APP_NAME} worker create <name>" or copy config.sample.json to config.json and configure it.`);
 
     process.exit(1);
   }
@@ -255,38 +261,43 @@ function resolveWranglerConfig() {
 const configPath = resolveWranglerConfig();
 
 /**
- * Dev Worker - Wrangler Arguments.
+ * Dev Worker - Wrangler Env.
  *
- * Arguments passed to npx so the local wrangler dev worker reads the generated
- * config and picks a free inspector port.
+ * Environment for wrangler dev, with CLOUDFLARE_API_TOKEN taken from the .env beside
+ * the generated wrangler.toml (the chosen config.json's folder), then the shell. That
+ * .env is never bound into the local Worker.
  *
  * @since 0.0.0
  */
-const wranglerArguments = [
-  'wrangler',
+const wranglerEnv = buildWranglerDevEnv(process.env, readTokenBesideConfig(configPath, process.env));
+
+/**
+ * Dev Worker - Wrangler Spawn.
+ *
+ * Command, arguments, and options for wrangler dev in local mode with a free inspector
+ * port, run in the generated wrangler.toml's folder so Wrangler never loads a .env or
+ * .env.local from the folder the user ran this script from.
+ *
+ * @since 0.0.0
+ */
+const wranglerSpawn = buildWranglerSpawn([
   'dev',
   '--config',
   configPath,
   '--local-upstream',
   'localhost',
   '--inspector-port=0',
-];
+], configPath, wranglerEnv);
 
 /**
  * Dev Worker - Wrangler.
  *
  * Child process running wrangler dev in local mode; its exit code is
- * propagated to the parent shell when the process closes. On Windows, npx is
- * a command script only a shell can start, so the arguments are quoted there.
+ * propagated to the parent shell when the process closes.
  *
  * @since 2.0.0
  */
-const wrangler = (process.platform === 'win32') ? spawn(buildWindowsCommandLine('npx', wranglerArguments), {
-  stdio: 'inherit',
-  shell: true,
-}) : spawn('npx', wranglerArguments, {
-  stdio: 'inherit',
-});
+const wrangler = spawn(wranglerSpawn.command, wranglerSpawn.args, wranglerSpawn.options);
 
 wrangler.on('close', (code) => {
   return process.exit(code ?? 1);

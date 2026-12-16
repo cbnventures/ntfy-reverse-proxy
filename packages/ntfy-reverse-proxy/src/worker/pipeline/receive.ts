@@ -1,3 +1,5 @@
+import { hasCustomDomain, isWorkersDevHost } from '../../lib/context-url.js';
+
 import type {
   Worker_Pipeline_Receive_BaseDomain,
   Worker_Pipeline_Receive_CfProperties,
@@ -35,8 +37,11 @@ async function receive(request: Worker_Pipeline_Receive_Request, baseDomain: Wor
   const url: Worker_Pipeline_Receive_Url = request['url'];
   const headers: Worker_Pipeline_Receive_Headers = request['headers'];
 
-  // Redirect HTTP to HTTPS in production (not localhost).
-  const includesBaseDomain: Worker_Pipeline_Receive_IncludesBaseDomain = hostname.includes(baseDomain);
+  // Redirect HTTP to HTTPS in production (not localhost), on the custom domain or on workers.dev.
+  const includesBaseDomain: Worker_Pipeline_Receive_IncludesBaseDomain = (
+    hasCustomDomain(baseDomain) === true
+    && hostname.includes(baseDomain) === true
+  ) || isWorkersDevHost(hostname) === true;
 
   if (
     protocol === 'http:'

@@ -8,6 +8,7 @@ import type {
   Lib_Schema_SettingsConfigWorkerName,
 } from '../../lib/schema.d.ts';
 import type {
+  Shared_CloudflareAccount,
   Shared_CloudflareEmailRoutingRule,
   Shared_CloudflareKvNamespace,
   Shared_CloudflareWorkerDomain,
@@ -31,7 +32,7 @@ export type Cli_Commands_Deploy_CheckReadiness_Settings_ShowResponseOutput = Lib
 
 export type Cli_Commands_Deploy_CheckReadiness_Settings = {
   worker_name: Cli_Commands_Deploy_CheckReadiness_Settings_WorkerName;
-  base_domain: Cli_Commands_Deploy_CheckReadiness_Settings_BaseDomain;
+  base_domain?: Cli_Commands_Deploy_CheckReadiness_Settings_BaseDomain;
   show_response_output: Cli_Commands_Deploy_CheckReadiness_Settings_ShowResponseOutput;
 };
 
@@ -40,6 +41,8 @@ export type Cli_Commands_Deploy_CheckReadiness_Contexts = Array<Lib_Schema_Conte
 export type Cli_Commands_Deploy_CheckReadiness_Returns = Promise<void>;
 
 export type Cli_Commands_Deploy_CheckReadiness_Hostname = string;
+
+export type Cli_Commands_Deploy_CheckReadiness_BaseDomain = string | undefined;
 
 export type Cli_Commands_Deploy_CheckReadiness_Hostnames = Cli_Commands_Deploy_CheckReadiness_Hostname[];
 
@@ -66,11 +69,13 @@ export type Cli_Commands_Deploy_CheckReadiness_MxHosts = Cli_Commands_Deploy_Che
  *
  * @since 2.0.0
  */
+export type Cli_Commands_Deploy_Deploy_Returns = Promise<void>;
+
 export type Cli_Commands_Deploy_Deploy_ConfigPath = string;
 
 export type Cli_Commands_Deploy_Deploy_Interactive = boolean;
 
-export type Cli_Commands_Deploy_Deploy_Returns = Promise<void>;
+export type Cli_Commands_Deploy_Deploy_ConfigDir = string;
 
 export type Cli_Commands_Deploy_Deploy_Token = string;
 
@@ -93,7 +98,7 @@ export type Cli_Commands_Deploy_Deploy_Settings_ShowResponseOutput = Lib_Schema_
 
 export type Cli_Commands_Deploy_Deploy_Settings = {
   worker_name: Cli_Commands_Deploy_Deploy_Settings_WorkerName;
-  base_domain: Cli_Commands_Deploy_Deploy_Settings_BaseDomain;
+  base_domain?: Cli_Commands_Deploy_Deploy_Settings_BaseDomain;
   show_response_output: Cli_Commands_Deploy_Deploy_Settings_ShowResponseOutput;
 };
 
@@ -103,9 +108,13 @@ export type Cli_Commands_Deploy_Deploy_Contexts = Array<Lib_Schema_ContextConfig
 
 export type Cli_Commands_Deploy_Deploy_HasEmailContexts = boolean;
 
-export type Cli_Commands_Deploy_Deploy_ZoneInfo = Shared_CloudflareZone;
+export type Cli_Commands_Deploy_Deploy_BaseDomain = string | undefined;
 
-export type Cli_Commands_Deploy_Deploy_AccountId = string;
+export type Cli_Commands_Deploy_Deploy_ZoneInfo = Shared_CloudflareZone | undefined;
+
+export type Cli_Commands_Deploy_Deploy_AccountId = string | undefined;
+
+export type Cli_Commands_Deploy_Deploy_WorkersDevUrl = string | undefined;
 
 export type Cli_Commands_Deploy_Deploy_KvNamespaceId = string;
 
@@ -117,6 +126,10 @@ export type Cli_Commands_Deploy_Deploy_WranglerTomlPath = string;
  * @since 2.0.0
  */
 export type Cli_Commands_Deploy_DeployWorker_WranglerTomlPath = string;
+
+export type Cli_Commands_Deploy_DeployWorker_Token = string;
+
+export type Cli_Commands_Deploy_DeployWorker_AccountId = string;
 
 export type Cli_Commands_Deploy_DeployWorker_Returns = void;
 
@@ -144,15 +157,30 @@ export type Cli_Commands_Deploy_EnsureKvNamespace_KvTitle = string;
 export type Cli_Commands_Deploy_EnsureKvNamespace_Existing = Shared_CloudflareKvNamespace | undefined;
 
 /**
+ * CLI - Commands - Deploy - Get Workers Dev Url.
+ *
+ * @since 2.7.0
+ */
+export type Cli_Commands_Deploy_GetWorkersDevUrl_Token = string;
+
+export type Cli_Commands_Deploy_GetWorkersDevUrl_AccountId = string;
+
+export type Cli_Commands_Deploy_GetWorkersDevUrl_WorkerName = string;
+
+export type Cli_Commands_Deploy_GetWorkersDevUrl_Returns = Promise<string | undefined>;
+
+export type Cli_Commands_Deploy_GetWorkersDevUrl_Subdomain = string | undefined;
+
+/**
  * CLI - Commands - Deploy - Get Zone Info.
  *
  * @since 2.0.0
  */
+export type Cli_Commands_Deploy_GetZoneInfo_Returns = Promise<Shared_CloudflareZone>;
+
 export type Cli_Commands_Deploy_GetZoneInfo_Token = string;
 
 export type Cli_Commands_Deploy_GetZoneInfo_BaseDomain = string;
-
-export type Cli_Commands_Deploy_GetZoneInfo_Returns = Promise<Shared_CloudflareZone>;
 
 export type Cli_Commands_Deploy_GetZoneInfo_Parts = string[];
 
@@ -169,22 +197,18 @@ export type Cli_Commands_Deploy_GetZoneInfo_Zone = Shared_CloudflareZone | undef
  */
 export type Cli_Commands_Deploy_LoadEnvToken_Returns = string | undefined;
 
-export type Cli_Commands_Deploy_LoadEnvToken_EnvValue = string | undefined;
-
-export type Cli_Commands_Deploy_LoadEnvToken_Content = string;
-
-export type Cli_Commands_Deploy_LoadEnvToken_Match = RegExpMatchArray | null;
-
-export type Cli_Commands_Deploy_LoadEnvToken_Value = string;
+export type Cli_Commands_Deploy_LoadEnvToken_ConfigDir = string;
 
 /**
  * CLI - Commands - Deploy - Print Context Summary.
  *
  * @since 2.0.0
  */
+export type Cli_Commands_Deploy_PrintContextSummary_Returns = void;
+
 export type Cli_Commands_Deploy_PrintContextSummary_ConfigPath = string;
 
-export type Cli_Commands_Deploy_PrintContextSummary_Returns = void;
+export type Cli_Commands_Deploy_PrintContextSummary_WorkersDevUrl = string | undefined;
 
 export type Cli_Commands_Deploy_PrintContextSummary_Contexts = Array<Lib_Schema_ContextConfig>;
 
@@ -196,11 +220,11 @@ export type Cli_Commands_Deploy_PrintContextSummary_Settings_ShowResponseOutput 
 
 export type Cli_Commands_Deploy_PrintContextSummary_Settings = {
   worker_name: Cli_Commands_Deploy_PrintContextSummary_Settings_WorkerName;
-  base_domain: Cli_Commands_Deploy_PrintContextSummary_Settings_BaseDomain;
+  base_domain?: Cli_Commands_Deploy_PrintContextSummary_Settings_BaseDomain;
   show_response_output: Cli_Commands_Deploy_PrintContextSummary_Settings_ShowResponseOutput;
 };
 
-export type Cli_Commands_Deploy_PrintContextSummary_SecretPathSuffix = string;
+export type Cli_Commands_Deploy_PrintContextSummary_ContextUrl = string;
 
 export type Cli_Commands_Deploy_PrintContextSummary_AllowedFromText = string;
 
@@ -211,6 +235,8 @@ export type Cli_Commands_Deploy_PrintContextSummary_AllowedFromText = string;
  */
 export type Cli_Commands_Deploy_PromptForApiToken_Returns = Promise<string>;
 
+export type Cli_Commands_Deploy_PromptForApiToken_ConfigDir = string;
+
 export type Cli_Commands_Deploy_PromptForApiToken_PromptResultApiToken = string | undefined;
 
 export type Cli_Commands_Deploy_PromptForApiToken_PromptResult = {
@@ -220,13 +246,46 @@ export type Cli_Commands_Deploy_PromptForApiToken_PromptResult = {
 export type Cli_Commands_Deploy_PromptForApiToken_Token = string;
 
 /**
+ * CLI - Commands - Deploy - Resolve Account Id.
+ *
+ * @since 2.7.0
+ */
+export type Cli_Commands_Deploy_ResolveAccountId_Token = string;
+
+export type Cli_Commands_Deploy_ResolveAccountId_ConfigDir = string;
+
+export type Cli_Commands_Deploy_ResolveAccountId_Interactive = boolean;
+
+export type Cli_Commands_Deploy_ResolveAccountId_Returns = Promise<string | undefined>;
+
+export type Cli_Commands_Deploy_ResolveAccountId_Accounts = Shared_CloudflareAccount[];
+
+export type Cli_Commands_Deploy_ResolveAccountId_EnvFilePath = string;
+
+export type Cli_Commands_Deploy_ResolveAccountId_ConfiguredId = string | undefined;
+
+export type Cli_Commands_Deploy_ResolveAccountId_ConfiguredAccount = Shared_CloudflareAccount | undefined;
+
+export type Cli_Commands_Deploy_ResolveAccountId_OnlyAccount = Shared_CloudflareAccount | undefined;
+
+export type Cli_Commands_Deploy_ResolveAccountId_AccountList = string;
+
+export type Cli_Commands_Deploy_ResolveAccountId_PromptResultAccountId = string | undefined;
+
+export type Cli_Commands_Deploy_ResolveAccountId_PromptResult = {
+  accountId: Cli_Commands_Deploy_ResolveAccountId_PromptResultAccountId;
+};
+
+/**
  * CLI - Commands - Deploy - Resolve Api Token.
  *
  * @since 2.0.0
  */
-export type Cli_Commands_Deploy_ResolveApiToken_Interactive = boolean;
-
 export type Cli_Commands_Deploy_ResolveApiToken_Returns = Promise<string>;
+
+export type Cli_Commands_Deploy_ResolveApiToken_ConfigDir = string;
+
+export type Cli_Commands_Deploy_ResolveApiToken_Interactive = boolean;
 
 export type Cli_Commands_Deploy_ResolveApiToken_EnvToken = string | undefined;
 
@@ -237,22 +296,24 @@ export type Cli_Commands_Deploy_ResolveApiToken_EnvToken = string | undefined;
  */
 export type Cli_Commands_Deploy_SaveEnvToken_Token = string;
 
+export type Cli_Commands_Deploy_SaveEnvToken_ConfigDir = string;
+
 export type Cli_Commands_Deploy_SaveEnvToken_Returns = void;
-
-export type Cli_Commands_Deploy_SaveEnvToken_Content = string;
-
-export type Cli_Commands_Deploy_SaveEnvToken_Regex = RegExp;
 
 /**
  * CLI - Commands - Deploy - Setup Email Routing.
  *
  * @since 2.0.0
  */
+export type Cli_Commands_Deploy_SetupEmailRouting_Returns = Promise<void>;
+
 export type Cli_Commands_Deploy_SetupEmailRouting_ConfigPath = string;
 
 export type Cli_Commands_Deploy_SetupEmailRouting_Token = string;
 
-export type Cli_Commands_Deploy_SetupEmailRouting_Returns = Promise<void>;
+export type Cli_Commands_Deploy_SetupEmailRouting_ZoneInfo = Shared_CloudflareZone;
+
+export type Cli_Commands_Deploy_SetupEmailRouting_BaseDomain = string;
 
 export type Cli_Commands_Deploy_SetupEmailRouting_Contexts = Array<Lib_Schema_ContextConfig>;
 
@@ -266,13 +327,11 @@ export type Cli_Commands_Deploy_SetupEmailRouting_Settings_ShowResponseOutput = 
 
 export type Cli_Commands_Deploy_SetupEmailRouting_Settings = {
   worker_name: Cli_Commands_Deploy_SetupEmailRouting_Settings_WorkerName;
-  base_domain: Cli_Commands_Deploy_SetupEmailRouting_Settings_BaseDomain;
+  base_domain?: Cli_Commands_Deploy_SetupEmailRouting_Settings_BaseDomain;
   show_response_output: Cli_Commands_Deploy_SetupEmailRouting_Settings_ShowResponseOutput;
 };
 
 export type Cli_Commands_Deploy_SetupEmailRouting_WorkerName = string;
-
-export type Cli_Commands_Deploy_SetupEmailRouting_ZoneInfo = Shared_CloudflareZone;
 
 export type Cli_Commands_Deploy_SetupEmailRouting_ZoneId = string;
 
@@ -299,17 +358,17 @@ export type Cli_Commands_Deploy_SetupEmailRouting_RuleEmail = string | undefined
  *
  * @since 2.0.0
  */
+export type Cli_Commands_Deploy_VerifyPermissions_Returns = Promise<void>;
+
 export type Cli_Commands_Deploy_VerifyPermissions_Token = string;
 
-export type Cli_Commands_Deploy_VerifyPermissions_BaseDomain = string;
+export type Cli_Commands_Deploy_VerifyPermissions_ZoneId = string | undefined;
+
+export type Cli_Commands_Deploy_VerifyPermissions_AccountId = string;
 
 export type Cli_Commands_Deploy_VerifyPermissions_HasEmailContexts = boolean;
 
 export type Cli_Commands_Deploy_VerifyPermissions_Interactive = boolean;
-
-export type Cli_Commands_Deploy_VerifyPermissions_Returns = Promise<Shared_CloudflareZone>;
-
-export type Cli_Commands_Deploy_VerifyPermissions_ZoneInfo = Shared_CloudflareZone;
 
 export type Cli_Commands_Deploy_VerifyPermissions_Missing = string[];
 

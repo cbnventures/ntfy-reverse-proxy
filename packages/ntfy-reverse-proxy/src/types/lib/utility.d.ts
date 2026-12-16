@@ -1,4 +1,13 @@
 /**
+ * Lib - Utility - Strip Control Characters.
+ *
+ * @since 2.7.0
+ */
+export type Lib_Utility_StripControlCharacters_Text = string;
+
+export type Lib_Utility_StripControlCharacters_Returns = string;
+
+/**
  * Lib - Utility - Strip Html.
  *
  * @since 2.0.0

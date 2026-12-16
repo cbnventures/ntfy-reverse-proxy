@@ -1,6 +1,7 @@
 import type { MockInstance } from 'vitest';
 
 import type {
+  Shared_CloudflareAccount,
   Shared_CloudflareEmailRoutingRule,
   Shared_CloudflareKvNamespace,
   Shared_CloudflareZone,
@@ -109,3 +110,92 @@ export type Tests_Lib_Cloudflare_CloudflareResponse_Result = unknown;
 export type Tests_Lib_Cloudflare_CloudflareResponse_Success = boolean;
 
 export type Tests_Lib_Cloudflare_CloudflareResponse_Returns = Response;
+
+/**
+ * Tests - Lib - Cloudflare - Token Verify - Accepts An Account Token When The User Endpoint Rejects It.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Lib_Cloudflare_TokenVerify_AcceptsAnAccountTokenWhenTheUserEndpointRejectsIt_CalledUrls = string[];
+
+export type Tests_Lib_Cloudflare_TokenVerify_AcceptsAnAccountTokenWhenTheUserEndpointRejectsIt_Url = string;
+
+export type Tests_Lib_Cloudflare_TokenVerify_AcceptsAnAccountTokenWhenTheUserEndpointRejectsIt_Verified = boolean;
+
+/**
+ * Tests - Lib - Cloudflare - Token Verify - Accepts An Active User Token Without Checking Accounts.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Lib_Cloudflare_TokenVerify_AcceptsAnActiveUserTokenWithoutCheckingAccounts_CalledUrls = string[];
+
+export type Tests_Lib_Cloudflare_TokenVerify_AcceptsAnActiveUserTokenWithoutCheckingAccounts_Verified = boolean;
+
+export type Tests_Lib_Cloudflare_TokenVerify_AcceptsAnActiveUserTokenWithoutCheckingAccounts_Inactive = boolean;
+
+/**
+ * Tests - Lib - Cloudflare - Token Verify - Rejects A Token That No Verify Endpoint Accepts.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Lib_Cloudflare_TokenVerify_RejectsATokenThatNoVerifyEndpointAccepts_CalledUrls = string[];
+
+export type Tests_Lib_Cloudflare_TokenVerify_RejectsATokenThatNoVerifyEndpointAccepts_Url = string;
+
+export type Tests_Lib_Cloudflare_TokenVerify_RejectsATokenThatNoVerifyEndpointAccepts_Verified = boolean;
+
+export type Tests_Lib_Cloudflare_TokenVerify_RejectsATokenThatNoVerifyEndpointAccepts_ListFailed = boolean;
+
+/**
+ * Tests - Lib - Cloudflare - Workers Dev - Checks Only Account Permissions Without A Zone.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Lib_Cloudflare_WorkersDev_ChecksOnlyAccountPermissionsWithoutAZone_FetchSpy = MockInstance<typeof fetch>;
+
+export type Tests_Lib_Cloudflare_WorkersDev_ChecksOnlyAccountPermissionsWithoutAZone_Missing = string[];
+
+/**
+ * Tests - Lib - Cloudflare - Workers Dev - Finds No Workers Dev Subdomain When None Is Registered.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Lib_Cloudflare_WorkersDev_FindsNoWorkersDevSubdomainWhenNoneIsRegistered_Unregistered = string | undefined;
+
+export type Tests_Lib_Cloudflare_WorkersDev_FindsNoWorkersDevSubdomainWhenNoneIsRegistered_NotFound = string | undefined;
+
+export type Tests_Lib_Cloudflare_WorkersDev_FindsNoWorkersDevSubdomainWhenNoneIsRegistered_Empty = string | undefined;
+
+/**
+ * Tests - Lib - Cloudflare - Workers Dev - Lists The Accounts The Token Can Reach.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Lib_Cloudflare_WorkersDev_ListsTheAccountsTheTokenCanReach_FetchSpy = MockInstance<typeof fetch>;
+
+export type Tests_Lib_Cloudflare_WorkersDev_ListsTheAccountsTheTokenCanReach_Accounts = Shared_CloudflareAccount[];
+
+/**
+ * Tests - Lib - Cloudflare - Workers Dev - Reads The Account Workers Dev Subdomain.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Lib_Cloudflare_WorkersDev_ReadsTheAccountWorkersDevSubdomain_FetchSpy = MockInstance<typeof fetch>;
+
+export type Tests_Lib_Cloudflare_WorkersDev_ReadsTheAccountWorkersDevSubdomain_Subdomain = string | undefined;
+
+/**
+ * Tests - Lib - Cloudflare - Workers Dev - Rejects A Workers Dev Subdomain That Is Not A Dns Label.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Lib_Cloudflare_WorkersDev_RejectsAWorkersDevSubdomainThatIsNotADnsLabel_BadError = Promise<string | undefined>;
+
+/**
+ * Tests - Lib - Cloudflare - Workers Dev - Stops Listing Accounts After 100 Pages.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Lib_Cloudflare_WorkersDev_StopsListingAccountsAfter100Pages_FetchSpy = MockInstance<typeof fetch>;
+
+export type Tests_Lib_Cloudflare_WorkersDev_StopsListingAccountsAfter100Pages_PagedError = Promise<Shared_CloudflareAccount[]>;

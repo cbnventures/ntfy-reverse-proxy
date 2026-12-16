@@ -67,6 +67,9 @@ import type {
   Tests_Lib_Schema_ConfigSchema_ValidatesPfsenseInterpreter_Valid,
   Tests_Lib_Schema_ConfigSchema_ValidatesUnifiInterpreter_Result,
   Tests_Lib_Schema_ConfigSchema_ValidatesUnifiInterpreter_Valid,
+  Tests_Lib_Schema_WorkersDevMode_AcceptsHttpContextsWithoutABaseDomain_Results,
+  Tests_Lib_Schema_WorkersDevMode_RejectsEmailContextsWithoutABaseDomain_Error,
+  Tests_Lib_Schema_WorkersDevMode_StillRejectsAMalformedBaseDomain_Error,
 } from '../../types/tests/lib/schema.test.d.ts';
 
 /**
@@ -1088,6 +1091,101 @@ describe('configSchema', () => {
     const result: Tests_Lib_Schema_ConfigSchema_ValidatesConfigWithMixedHTTPAndEmailContexts_Result = configSchema.safeParse(valid);
 
     expect(result['success']).toBe(true);
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - Lib - Schema - Workers Dev Mode.
+ *
+ * @since 2.7.0
+ */
+describe('workersDevMode', () => {
+  it('accepts http contexts without a base domain', () => {
+    const results: Tests_Lib_Schema_WorkersDevMode_AcceptsHttpContextsWithoutABaseDomain_Results = [
+      configSchema.safeParse({
+        settings: {
+          worker_name: 'test-worker',
+          show_response_output: false,
+        },
+        servers: [],
+        contexts: [{
+          name: 'test-context',
+          type: 'http',
+          id: 'abc123',
+          interpreter: 'plain-text',
+          topic: 'test-topic',
+          mode: 'send-once',
+          show_visitor_info: true,
+          primary_server: 'primary',
+          servers: ['primary'],
+        }],
+      })['success'],
+      configSchema.safeParse({
+        settings: {
+          worker_name: 'test-worker',
+          base_domain: '',
+          show_response_output: false,
+        },
+        servers: [],
+        contexts: [],
+      })['success'],
+    ];
+
+    expect(results).toEqual([
+      true,
+      true,
+    ]);
+
+    return;
+  });
+
+  it('still rejects a malformed base domain', () => {
+    const error: Tests_Lib_Schema_WorkersDevMode_StillRejectsAMalformedBaseDomain_Error = configSchema.safeParse({
+      settings: {
+        worker_name: 'test-worker',
+        base_domain: 'Not A Domain',
+        show_response_output: false,
+      },
+      servers: [],
+      contexts: [],
+    })['error'];
+
+    expect(error!['issues'].map((issue) => issue['message'])).toEqual(['Base domain must be a valid domain name (lowercase alphanumeric characters, hyphens, and dots)']);
+
+    return;
+  });
+
+  it('rejects email contexts without a base domain', () => {
+    const error: Tests_Lib_Schema_WorkersDevMode_RejectsEmailContextsWithoutABaseDomain_Error = configSchema.safeParse({
+      settings: {
+        worker_name: 'test-worker',
+        show_response_output: false,
+      },
+      servers: [],
+      contexts: [{
+        name: 'mail',
+        type: 'email',
+        id: 'pfsense',
+        interpreter: 'pfsense',
+        topic: 'pfsense',
+        mode: 'send-once',
+        show_visitor_info: false,
+        primary_server: 'alpha',
+        servers: ['alpha'],
+      }],
+    })['error'];
+
+    expect(error!['issues'].map((issue) => [
+      issue['path'].join('.'),
+      issue['message'],
+    ])).toEqual([[
+      'contexts.0',
+      'Email context "pfsense" needs a base domain, because workers.dev addresses can\'t receive email. Set settings.base_domain to a domain on your Cloudflare account.',
+    ]]);
 
     return;
   });

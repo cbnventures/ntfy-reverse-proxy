@@ -5,6 +5,7 @@ import type {
   Lib_Schema_HttpContextConfig,
   Lib_Schema_ServerConfig,
 } from '../lib/schema.d.ts';
+import type { Shared_ContextRequestMatch } from '../shared.d.ts';
 import type { Worker_Pipeline_Authenticate_Result } from './pipeline/authenticate.d.ts';
 import type {
   Worker_Pipeline_Deliver_Namespace,
@@ -110,11 +111,13 @@ export type Worker_Handlers_HandleRequest_Returns = Promise<Response>;
 
 export type Worker_Handlers_HandleRequest_Received = Worker_Pipeline_Receive_Result & {};
 
+export type Worker_Handlers_HandleRequest_RequestUrl = URL;
+
 export type Worker_Handlers_HandleRequest_LocalContext = string | null;
 
-export type Worker_Handlers_HandleRequest_HostnameLabel = string;
+export type Worker_Handlers_HandleRequest_ContextMatch = Shared_ContextRequestMatch;
 
-export type Worker_Handlers_HandleRequest_Subdomain = string;
+export type Worker_Handlers_HandleRequest_ContextId = string;
 
 export type Worker_Handlers_HandleRequest_Routed = Worker_Pipeline_Route_Result & {};
 
@@ -123,8 +126,6 @@ export type Worker_Handlers_HandleRequest_Ctx = Lib_Schema_HttpContextConfig & {
 export type Worker_Handlers_HandleRequest_ResolvedServers = Array<Lib_Schema_ServerConfig>;
 
 export type Worker_Handlers_HandleRequest_PrimaryServer = Lib_Schema_ServerConfig & {};
-
-export type Worker_Handlers_HandleRequest_RequestUrl = URL;
 
 export type Worker_Handlers_HandleRequest_Pathname = string;
 

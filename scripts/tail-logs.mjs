@@ -1,18 +1,15 @@
 import { spawn } from 'node:child_process';
-import {
-  appendFileSync,
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  writeFileSync,
-} from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { appendFileSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 import prompts from 'prompts';
 
-import { PATTERN_CLOUDFLARE_API_TOKEN, PATTERN_LINE_BREAK } from './lib/regex.mjs';
-import { buildWindowsCommandLine } from './lib/windows-command.mjs';
+import { buildWranglerEnv, readTokenBesideConfig, readValueBesideConfig } from './lib/env-file.mjs';
+import { PATTERN_LINE_BREAK } from './lib/regex.mjs';
+import { createTailDir, removeTailDir, removeTailDirOnClose } from './lib/tail-dir.mjs';
+import { findConfigPaths, parseConfigArgs, selectConfigPath } from './lib/worker-config.mjs';
+import { pickAccountId } from './lib/workers-dev.mjs';
+import { buildWranglerTailSpawn } from './lib/wrangler-spawn.mjs';
 
 /**
  * Tail Logs - Toolkit.
@@ -51,6 +48,16 @@ const bootstrap = toolkit['Bootstrap'];
  * @since 2.0.0
  */
 const logger = toolkit['Logger'];
+
+/**
+ * Tail Logs - App Name.
+ *
+ * Application slug used to find the shared folder and worker folders, the
+ * same one the manage CLI uses.
+ *
+ * @since 0.0.0
+ */
+const APP_NAME = 'ntfy-reverse-proxy';
 
 /**
  * Tail Logs - Output File.
@@ -100,7 +107,7 @@ const RESTART_BUFFER_MS = 300_000; // Restart 5 min before expiry.
  * Describes one discovered worker configuration that can be selected
  * when starting a tail session.
  *
- * @typedef {{ path: string, workerName: string, baseDomain: string }} TailConfig
+ * @typedef {{ path: string, workerName: string, baseDomain: string | undefined }} TailConfig
  *
  * @since 2.2.1
  */
@@ -215,63 +222,60 @@ const c = {
 /**
  * Tail Logs - Load Token.
  *
- * Reads the Cloudflare API token from the project .env file, exiting with an
- * error when it is missing so downstream API calls never run unauthenticated.
+ * Reads the Cloudflare API token from the .env beside the chosen config.json,
+ * then the shell, exiting with an error when neither has it so downstream API
+ * calls never run unauthenticated.
+ *
+ * @param {string} configPath - Config path.
  *
  * @returns {string}
  *
  * @since 2.0.0
  */
-function loadToken() {
-  try {
-    const env = readFileSync('.env', 'utf-8');
-    const match = env.match(PATTERN_CLOUDFLARE_API_TOKEN);
+function loadToken(configPath) {
+  const token = readTokenBesideConfig(configPath, process.env);
 
-    if (
-      match !== null
-      && match[1] !== undefined
-      && match[1] !== ''
-    ) {
-      return match[1];
-    }
-  } catch {
-    // Ignore.
+  if (token !== undefined) {
+    return token;
   }
 
-  logger.error('Missing CLOUDFLARE_API_TOKEN in .env');
+  logger.error(`Missing CLOUDFLARE_API_TOKEN in "${join(dirname(configPath), '.env')}" and the shell environment.`);
 
   process.exit(1);
 }
 
 /**
- * Tail Logs - Find Project Root.
+ * Tail Logs - Read Tail Config.
  *
- * Walks up from cwd looking for a package.json that declares workspaces so the
- * monorepo root can be searched for a matching config file.
+ * Reads one config.json and returns its worker name and base domain, or
+ * undefined when the file is malformed or the worker name is missing. A missing
+ * base domain means the Worker runs on workers.dev.
  *
- * @returns {string | undefined}
+ * @param {string} configPath - Config path.
  *
- * @since 2.0.0
+ * @returns {TailConfig | undefined}
+ *
+ * @since 0.0.0
  */
-function findProjectRoot() {
-  let dir = process.cwd();
+function readTailConfig(configPath) {
+  try {
+    const config = JSON.parse(readFileSync(configPath, 'utf-8'));
+    const settings = config.settings;
 
-  while (dir !== dirname(dir)) {
-    const pkgPath = join(dir, 'package.json');
-
-    if (existsSync(pkgPath) === true) {
-      try {
-        const pkg = JSON.parse(readFileSync(pkgPath, 'utf-8'));
-
-        if (pkg.workspaces !== undefined) {
-          return dir;
-        }
-      } catch {
-        // Ignore.
-      }
+    if (
+      settings !== undefined
+      && settings !== null
+      && typeof settings.worker_name === 'string'
+      && settings.worker_name !== ''
+    ) {
+      return {
+        path: configPath,
+        workerName: settings.worker_name,
+        baseDomain: (typeof settings.base_domain === 'string' && settings.base_domain !== '') ? settings.base_domain : undefined,
+      };
     }
-
-    dir = dirname(dir);
+  } catch {
+    // Ignore malformed configs.
   }
 
   return undefined;
@@ -280,62 +284,21 @@ function findProjectRoot() {
 /**
  * Tail Logs - Discover Configs.
  *
- * Searches cwd, project root, and config dir for config.json
- * files, matching the same strategy as the manage CLI.
+ * Searches the working directory, project root, shared folder, and worker
+ * folders for config.json files, in the same order as the manage CLI.
  *
  * @returns {TailConfig[]}
  *
  * @since 2.0.0
  */
 function discoverConfigs() {
-  const candidates = [
-    process.cwd(),
-    findProjectRoot(),
-    bootstrap.getConfigDir('ntfy-reverse-proxy'),
-  ];
+  const found = /** @type {TailConfig[]} */ ([]);
 
-  const seen = new Set();
-  const found = [];
+  for (const configPath of findConfigPaths(bootstrap, APP_NAME)) {
+    const tailConfig = readTailConfig(configPath);
 
-  for (const dir of candidates) {
-    if (dir === undefined) {
-      continue;
-    }
-
-    const resolved = resolve(dir);
-
-    if (seen.has(resolved) === true) {
-      continue;
-    }
-
-    seen.add(resolved);
-
-    const configPath = join(resolved, 'config.json');
-
-    if (existsSync(configPath) === true) {
-      try {
-        const config = JSON.parse(readFileSync(configPath, 'utf-8'));
-        const settings = config.settings;
-
-        if (
-          settings !== undefined
-          && settings !== null
-          && settings.worker_name !== undefined
-          && settings.worker_name !== null
-          && settings.worker_name !== ''
-          && settings.base_domain !== undefined
-          && settings.base_domain !== null
-          && settings.base_domain !== ''
-        ) {
-          found.push({
-            path: configPath,
-            workerName: settings.worker_name,
-            baseDomain: settings.base_domain,
-          });
-        }
-      } catch {
-        // Ignore malformed configs.
-      }
+    if (tailConfig !== undefined) {
+      found.push(tailConfig);
     }
   }
 
@@ -345,18 +308,40 @@ function discoverConfigs() {
 /**
  * Tail Logs - Choose Config.
  *
- * Discovers candidate configs and prompts the user to choose when several are
- * found, exiting cleanly when none exist or the prompt is cancelled.
+ * Uses "--config <path>" or "--worker <name>" (or "-w") when given, otherwise
+ * discovers candidate configs and prompts when several are found, exiting
+ * cleanly when none exist or the prompt is cancelled.
  *
  * @returns {Promise<TailConfig>}
  *
  * @since 2.0.0
  */
 async function chooseConfig() {
+  try {
+    const options = parseConfigArgs(process.argv.slice(2));
+
+    if (options.config !== undefined || options.worker !== undefined) {
+      const configPath = selectConfigPath(bootstrap, APP_NAME, options);
+      const selected = (configPath === undefined) ? undefined : readTailConfig(configPath);
+
+      if (selected === undefined) {
+        logger.error(`No worker_name in settings of "${String(configPath)}".`);
+
+        process.exit(1);
+      }
+
+      return selected;
+    }
+  } catch (error) {
+    logger.error((error instanceof Error) ? error['message'] : String(error));
+
+    process.exit(1);
+  }
+
   const configs = discoverConfigs();
 
   if (configs.length === 0) {
-    logger.error('No config.json found with worker_name and base_domain in settings.');
+    logger.error('No config.json found with worker_name in settings.');
 
     process.exit(1);
   }
@@ -389,19 +374,73 @@ async function chooseConfig() {
 }
 
 /**
+ * Tail Logs - Accounts Page Size.
+ *
+ * Number of accounts asked for per page when there is no zone to read the
+ * account from.
+ *
+ * @since 0.0.0
+ */
+const ACCOUNTS_PAGE_SIZE = 50;
+
+/**
+ * Tail Logs - Accounts Max Pages.
+ *
+ * Most pages of accounts read before giving up, so a list that never ends
+ * can't loop forever.
+ *
+ * @since 0.0.0
+ */
+const ACCOUNTS_MAX_PAGES = 100;
+
+/**
  * Tail Logs - Get Account ID.
  *
  * Resolves the Cloudflare account id for the worker by querying the zone that
- * owns the registrable part of the configured base domain.
+ * owns the registrable part of the configured base domain. Without a base domain
+ * (workers.dev), the account comes from the token's accounts instead.
  *
- * @param {string} token      - Token.
- * @param {string} baseDomain - Base domain.
+ * @param {string}             token      - Token.
+ * @param {string | undefined} baseDomain - Base domain.
+ * @param {string}             configPath - Config path.
  *
  * @returns {Promise<string>}
  *
  * @since 2.0.0
  */
-async function getAccountId(token, baseDomain) {
+async function getAccountId(token, baseDomain, configPath) {
+  if (baseDomain === undefined) {
+    const accounts = /** @type {{ id: string, name: string }[]} */ ([]);
+
+    let page = 1;
+    let hasMore = true;
+
+    while (hasMore === true) {
+      if (page > ACCOUNTS_MAX_PAGES) {
+        throw new Error(`Stopped listing Cloudflare accounts after ${String(ACCOUNTS_MAX_PAGES)} pages because the list did not end.`);
+      }
+
+      const response = await fetch(`${CLOUDFLARE_API_BASE}/accounts?page=${String(page)}&per_page=${String(ACCOUNTS_PAGE_SIZE)}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = /** @type {{ success: boolean, result: unknown, result_info?: { total_pages?: number } | null }} */ (await response.json());
+
+      if (data['success'] !== true || Array.isArray(data['result']) === false) {
+        throw new Error('Failed to list the Cloudflare accounts this API token can reach.');
+      }
+
+      const pageAccounts = /** @type {{ id: string, name: string }[]} */ (data['result']);
+      const totalPages = (data['result_info'] !== undefined && data['result_info'] !== null) ? data['result_info']['total_pages'] : undefined;
+
+      accounts.push(...pageAccounts);
+
+      hasMore = (totalPages !== undefined) ? page < totalPages : pageAccounts.length >= ACCOUNTS_PAGE_SIZE;
+      page += 1;
+    }
+
+    return pickAccountId(accounts, readValueBesideConfig(configPath, 'CLOUDFLARE_ACCOUNT_ID', process.env));
+  }
+
   const parts = baseDomain.split('.');
   const candidates = parts.slice(0, parts.length - 1).map((_unused, i) => parts.slice(i).join('.'));
 
@@ -813,6 +852,16 @@ function summarize(entry) {
 let shuttingDown = false;
 
 /**
+ * Tail Logs - Current Tail Dir.
+ *
+ * The throwaway folder of the running wrangler tail, removed on Ctrl+C because the
+ * process can exit before the tail's close handler runs.
+ *
+ * @since 0.0.0
+ */
+let currentTailDir = /** @type {string | undefined} */ (undefined);
+
+/**
  * Tail Logs - Start Tail.
  *
  * Cleans up stale sessions, spawns wrangler tail from a throwaway directory,
@@ -835,36 +884,20 @@ async function startTail(token, accountId, scriptName) {
 
   logSection('connection', c.green('Connecting...'));
 
-  // Spawn wrangler from a temp directory so it doesn't read the project's .env file.
-  // The .env token is for deploy only - wrangler tail uses OAuth from `wrangler login`.
-  const tailDir = mkdtempSync(join(tmpdir(), 'nrp-tail-'));
+  // Spawn wrangler from a temp directory so it doesn't read the project's .env file, and
+  // hand it the token read beside config.json so a token exported in the shell never wins.
+  // The account id spares Wrangler a /memberships lookup the documented token can't do.
+  const tailEnv = buildWranglerEnv(process.env, token, accountId);
+  const tailDir = createTailDir(scriptName);
 
-  writeFileSync(join(tailDir, 'wrangler.toml'), `name = "${scriptName}"\n`);
+  currentTailDir = tailDir;
 
-  const tailArguments = [
-    'wrangler',
-    'tail',
-    '--format',
-    'json',
-  ];
+  // Node starts the package's pinned Wrangler CLI, so npx never downloads another version and Windows needs no shell.
+  const tailSpawn = buildWranglerTailSpawn(tailDir, tailEnv);
+  const tail = spawn(tailSpawn.command, tailSpawn.args, tailSpawn.options);
 
-  // Windows ships npx as "npx.cmd", which only a shell can start, so the arguments are quoted into one command line.
-  const tail = (process.platform === 'win32') ? spawn(buildWindowsCommandLine('npx', tailArguments), {
-    stdio: [
-      'ignore',
-      'pipe',
-      'pipe',
-    ],
-    cwd: tailDir,
-    shell: true,
-  }) : spawn('npx', tailArguments, {
-    stdio: [
-      'ignore',
-      'pipe',
-      'pipe',
-    ],
-    cwd: tailDir,
-  });
+  // Each restart makes a new throwaway folder, so this one goes when its tail closes.
+  removeTailDirOnClose(tail, tailDir);
 
   let restartTimer = /** @type {NodeJS.Timeout | undefined} */ (undefined);
 
@@ -1027,24 +1060,24 @@ const config = await chooseConfig();
 /**
  * Tail Logs - Token.
  *
- * The Cloudflare API token read from .env, used to authenticate the account
- * lookup and every tail-session management call.
+ * The Cloudflare API token read from the .env beside config.json, used to
+ * authenticate the account lookup and every tail-session management call.
  *
  * @since 2.0.0
  */
-const token = loadToken();
+const token = loadToken(config.path);
 
 logSection('startup', c.dim(`Tailing ${c.bold(config.workerName)} to ${OUTPUT_FILE} (Ctrl+C to stop)...`));
 
 /**
  * Tail Logs - Account ID.
  *
- * The Cloudflare account id resolved from the config base domain, used for all
- * tail-session API calls during the run.
+ * The Cloudflare account id resolved from the config base domain, or from the
+ * token's accounts on workers.dev, used for all tail-session API calls during the run.
  *
  * @since 2.0.0
  */
-const accountId = await getAccountId(token, config.baseDomain);
+const accountId = await getAccountId(token, config.baseDomain, config.path);
 
 /**
  * Tail Logs - Shutdown.
@@ -1062,6 +1095,8 @@ async function shutdown() {
   }
 
   shuttingDown = true;
+
+  removeTailDir(currentTailDir);
 
   logSection('shutdown', c.dim('Cleaning up...'));
 

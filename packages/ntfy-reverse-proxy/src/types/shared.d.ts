@@ -151,6 +151,37 @@ export type Shared_CloudflareWorkerDomain = {
 };
 
 /**
+ * Shared - Cloudflare Account.
+ *
+ * @since 2.7.0
+ */
+export type Shared_CloudflareAccount_Id = string;
+
+export type Shared_CloudflareAccount_Name = string;
+
+export type Shared_CloudflareAccount = {
+  id: Shared_CloudflareAccount_Id;
+  name: Shared_CloudflareAccount_Name;
+};
+
+/**
+ * Shared - Context Request Match.
+ *
+ * @since 2.7.0
+ */
+export type Shared_ContextRequestMatch_Identifier = string;
+
+export type Shared_ContextRequestMatch_Pathname = string;
+
+export type Shared_ContextRequestMatch_PathPrefix = string;
+
+export type Shared_ContextRequestMatch = {
+  identifier: Shared_ContextRequestMatch_Identifier;
+  pathname: Shared_ContextRequestMatch_Pathname;
+  pathPrefix: Shared_ContextRequestMatch_PathPrefix;
+};
+
+/**
  * Shared - Public DNS Record.
  *
  * @since 2.5.0

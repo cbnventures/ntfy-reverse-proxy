@@ -211,7 +211,7 @@ describe('interactiveMenu (integration)', () => {
 
     const exitPromise: Tests_Cli_Menu_InteractiveIntegration_InteractiveMenuIntegration_ShouldExitCleanlyWhenSelectingExit_ExitPromise = waitForExit(term, 5000);
 
-    term.write('\x1b[B\x1b[B\x1b[B\x1b[B\r');
+    term.write('\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B\r');
 
     const exitCode: Tests_Cli_Menu_InteractiveIntegration_InteractiveMenuIntegration_ShouldExitCleanlyWhenSelectingExit_ExitCode = await exitPromise;
 
@@ -250,7 +250,7 @@ describe('interactiveMenu (integration)', () => {
       },
     });
 
-    await waitFor(term, 'Multiple config files found', 15000);
+    await waitFor(term, 'Select a worker folder', 15000);
 
     const exitPromise: Tests_Cli_Menu_InteractiveIntegration_InteractiveMenuIntegration_ShouldExitCleanlyOnCtrlCAtConfigDirSelection_ExitPromise = waitForExit(term, 5000);
 

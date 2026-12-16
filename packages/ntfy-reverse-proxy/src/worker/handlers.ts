@@ -1,3 +1,4 @@
+import { matchContextRequest } from '../lib/context-url.js';
 import { SECRET_PATH_PREFIX } from '../lib/item.js';
 import { landingPage } from './landing/page.js';
 import { authenticate, timingSafeEqual } from './pipeline/authenticate.js';
@@ -65,12 +66,13 @@ import type {
   Worker_Handlers_HandleRequest_ClientIp,
   Worker_Handlers_HandleRequest_Cloned,
   Worker_Handlers_HandleRequest_Config,
+  Worker_Handlers_HandleRequest_ContextId,
+  Worker_Handlers_HandleRequest_ContextMatch,
   Worker_Handlers_HandleRequest_Ctx,
   Worker_Handlers_HandleRequest_DebugRawRequestStr,
   Worker_Handlers_HandleRequest_DeliveryResult,
   Worker_Handlers_HandleRequest_FatalErrorMessage,
   Worker_Handlers_HandleRequest_Formatted,
-  Worker_Handlers_HandleRequest_HostnameLabel,
   Worker_Handlers_HandleRequest_Input,
   Worker_Handlers_HandleRequest_Interpreted,
   Worker_Handlers_HandleRequest_InterpretEntryName,
@@ -105,7 +107,6 @@ import type {
   Worker_Handlers_HandleRequest_Routed,
   Worker_Handlers_HandleRequest_SecretPath,
   Worker_Handlers_HandleRequest_SecretPathCandidate,
-  Worker_Handlers_HandleRequest_Subdomain,
   Worker_Handlers_HandleRequest_VisitorIpHeader,
   Worker_Handlers_ShouldNotifyError_Category,
   Worker_Handlers_ShouldNotifyError_Ctx,
@@ -186,11 +187,19 @@ async function handleRequest(request: Worker_Handlers_HandleRequest_Request, con
       return landingPage(config);
     }
 
-    // 2. Route. Only a localhost request may name its context in a header; deployed requests use the hostname.
+    /*
+     * 2. Route. Only a localhost request may name its context in a header. Deployed requests use the first host label
+     *    on a custom domain, or the first path segment on workers.dev, where every context shares one host.
+     */
+    const requestUrl: Worker_Handlers_HandleRequest_RequestUrl = new URL(received['url']);
     const localContext: Worker_Handlers_HandleRequest_LocalContext = (received['hostname'] === 'localhost') ? received['headers'].get(LOCAL_CONTEXT_HEADER) : null;
-    const hostnameLabel: Worker_Handlers_HandleRequest_HostnameLabel = received['hostname'].split('.')[0] ?? '';
-    const subdomain: Worker_Handlers_HandleRequest_Subdomain = localContext ?? hostnameLabel;
-    const routed: Worker_Handlers_HandleRequest_Routed = route('http', subdomain, config);
+    const contextMatch: Worker_Handlers_HandleRequest_ContextMatch = (localContext !== null) ? {
+      identifier: localContext,
+      pathname: requestUrl.pathname,
+      pathPrefix: '',
+    } : matchContextRequest(received['hostname'], requestUrl.pathname, config['settings']['base_domain']);
+    const contextId: Worker_Handlers_HandleRequest_ContextId = contextMatch['identifier'];
+    const routed: Worker_Handlers_HandleRequest_Routed = route('http', contextId, config);
 
     if (
       routed['error'] !== undefined
@@ -211,9 +220,8 @@ async function handleRequest(request: Worker_Handlers_HandleRequest_Request, con
     const resolvedServers: Worker_Handlers_HandleRequest_ResolvedServers = routed['resolvedServers'];
     const primaryServer: Worker_Handlers_HandleRequest_PrimaryServer = routed['primaryServer'];
 
-    // A context with a secret path answers every other path like an unknown host, so a probe cannot tell it exists.
-    const requestUrl: Worker_Handlers_HandleRequest_RequestUrl = new URL(received['url']);
-    const pathname: Worker_Handlers_HandleRequest_Pathname = requestUrl.pathname;
+    // A context with a secret path answers every other path like an unknown context, so a probe cannot tell it exists.
+    const pathname: Worker_Handlers_HandleRequest_Pathname = contextMatch['pathname'];
     const secretPath: Worker_Handlers_HandleRequest_SecretPath = ctx['secret_path'];
 
     if (secretPath !== undefined) {
@@ -223,7 +231,7 @@ async function handleRequest(request: Worker_Handlers_HandleRequest_Request, con
       if (timingSafeEqual(secretPathCandidate, `${SECRET_PATH_PREFIX}${secretPath}`) === false) {
         return new Response(JSON.stringify({
           status: 'error',
-          message: `No context found for http identifier: ${subdomain}`,
+          message: `No context found for http identifier: ${contextId}`,
         }, null, 2), {
           status: 404,
           headers: { 'Content-Type': 'application/json' },
@@ -232,7 +240,7 @@ async function handleRequest(request: Worker_Handlers_HandleRequest_Request, con
     }
 
     // Error notifications show the secret path as REDACTED, so the secret never lands on an ntfy topic.
-    const attachmentUrl: Worker_Handlers_HandleRequest_AttachmentUrl = (secretPath !== undefined) ? `${requestUrl.origin}/REDACTED${requestUrl.search}` : received['url'];
+    const attachmentUrl: Worker_Handlers_HandleRequest_AttachmentUrl = (secretPath !== undefined) ? `${requestUrl.origin}${contextMatch['pathPrefix']}/REDACTED${requestUrl.search}` : received['url'];
 
     // 3. Authenticate. A context with sessions hands out tokens on the session path and checks them everywhere else.
     const clientIp: Worker_Handlers_HandleRequest_ClientIp = received['headers'].get('cf-connecting-ip') ?? 'unknown';

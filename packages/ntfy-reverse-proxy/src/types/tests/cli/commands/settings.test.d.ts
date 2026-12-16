@@ -43,10 +43,10 @@ export type Tests_Cli_Commands_Settings_SettingsCommands_ConfigJson = string;
  *
  * @since 2.0.0
  */
-export type Tests_Cli_Commands_Settings_SettingsCommands_ReadsCurrentSettings_SettingsBaseDomain = string;
+export type Tests_Cli_Commands_Settings_SettingsCommands_ReadsCurrentSettings_SettingsBaseDomain = string | undefined;
 
 export type Tests_Cli_Commands_Settings_SettingsCommands_ReadsCurrentSettings_Settings = {
-  base_domain: Tests_Cli_Commands_Settings_SettingsCommands_ReadsCurrentSettings_SettingsBaseDomain;
+  base_domain?: Tests_Cli_Commands_Settings_SettingsCommands_ReadsCurrentSettings_SettingsBaseDomain;
 };
 
 /**

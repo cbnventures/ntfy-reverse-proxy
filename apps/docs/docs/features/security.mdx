@@ -255,7 +255,7 @@ Running on Cloudflare Workers provides several security benefits at the edge.
 
 ## WAF Configuration
 
-Cloudflare's bot protection can block legitimate webhooks. You may need to adjust these settings.
+Cloudflare's bot protection can block legitimate webhooks. You may need to adjust these settings. Security rules apply to a domain on your account, so they don't cover a Worker on its workers.dev address.
 
 1. **<Terminology title="A Cloudflare setting that can 403 your webhooks" to="/docs/reference/terminology#cloudflare-setup">Bot Fight Mode</Terminology>** (free plan) — Disable this in **Dashboard > Security > Bots** if automated requests are being blocked with 403 responses. <Terminology title="A Cloudflare setting that can 403 your webhooks" to="/docs/reference/terminology#cloudflare-setup">Bot Fight Mode</Terminology> cannot be bypassed with WAF rules.
 2. **WAF skip rule** (Pro+) — Pro plans and above use <Terminology title="Bot Fight Mode's paid-plan variant, skippable by a WAF rule" to="/docs/reference/terminology#cloudflare-setup">Super Bot Fight Mode</Terminology>, which can be skipped. Create a custom rule that skips <Terminology title="Bot Fight Mode's paid-plan variant, skippable by a WAF rule" to="/docs/reference/terminology#cloudflare-setup">Super Bot Fight Mode</Terminology> for your proxy's hostnames:
@@ -295,7 +295,7 @@ To check the rule, send a `POST` to `https://{id}.ntfy.example.com/session` and 
 
 ## HTTPS Enforcement
 
-The <Terminology title="The proxy itself, running on your Cloudflare account" to="/docs/reference/terminology#how-it-works">worker</Terminology> automatically redirects HTTP requests to HTTPS using a 301 redirect. This applies to all requests where the hostname includes the configured `base_domain`, except those on `localhost` (for local development with `wrangler dev`).
+The <Terminology title="The proxy itself, running on your Cloudflare account" to="/docs/reference/terminology#how-it-works">worker</Terminology> automatically redirects HTTP requests to HTTPS using a 301 redirect. This applies to all requests where the hostname includes the configured `base_domain` or ends in `.workers.dev`, except those on `localhost` (for local development with `wrangler dev`).
 
 ## Best Practices
 

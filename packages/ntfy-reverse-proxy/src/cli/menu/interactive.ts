@@ -1,15 +1,44 @@
-import { join } from 'node:path';
+import { existsSync } from 'node:fs';
+import {
+  basename,
+  dirname,
+  join,
+  resolve,
+} from 'node:path';
 
 import { Bootstrap, CLIHeader, Logger } from '@cbnventures/nova/toolkit';
 import chalk from 'chalk';
 import prompts from 'prompts';
 
-import { SECRET_PATH_PREFIX } from '../../lib/item.js';
+import { buildContextUrl, hasCustomDomain } from '../../lib/context-url.js';
+import {
+  APP_NAME,
+  CONFIG_FILE_NAME,
+  DEFAULT_WORKER_FOLDER,
+  workerFolderNameRule,
+} from '../../lib/item.js';
 import { getPackageVersion } from '../../lib/package-runtime.js';
 import {
+  LIB_REGEX_BASE_DOMAIN,
   LIB_REGEX_NON_ALPHANUMERIC_ID,
   LIB_REGEX_WORKER_NAME,
 } from '../../lib/regex.js';
+import {
+  createWorkerFolder,
+  deleteWorkerFolder,
+  discoverConfigDirs,
+  getCreatedWorkerFolderMessage,
+  getDeleteWorkerFolderPrompt,
+  getDeployHint,
+  getMigrateSkippedMessage,
+  getWorkerFolderName,
+  hasLegacyRootConfig,
+  listWorkerFolders,
+  loadEnvForConfig,
+  migrateLegacyRootConfig,
+  renameWorkerFolder,
+  resolveActiveConfigPath,
+} from '../commands/config-io.js';
 import {
   addContext, formatAllowedFrom, generateId, generateSecretPath, generateSessionSecret, generateToken, listContexts, parseAllowedFrom, removeContext,
 } from '../commands/context.js';
@@ -25,6 +54,7 @@ import type {
   Cli_Menu_Interactive_AddContextFlow_AutoToken,
   Cli_Menu_Interactive_AddContextFlow_ConfigPath,
   Cli_Menu_Interactive_AddContextFlow_ContextType,
+  Cli_Menu_Interactive_AddContextFlow_EmailAllowed,
   Cli_Menu_Interactive_AddContextFlow_EmailInterpreters,
   Cli_Menu_Interactive_AddContextFlow_ErrorEvents,
   Cli_Menu_Interactive_AddContextFlow_ErrorEventsResponse,
@@ -74,6 +104,10 @@ import type {
   Cli_Menu_Interactive_AddContextFlow_UseSecretPathResponse,
   Cli_Menu_Interactive_AddContextFlow_UseSession,
   Cli_Menu_Interactive_AddContextFlow_UseSessionResponse,
+  Cli_Menu_Interactive_AskPrompts_CancelState,
+  Cli_Menu_Interactive_AskPrompts_Questions,
+  Cli_Menu_Interactive_AskPrompts_Result,
+  Cli_Menu_Interactive_AskPrompts_Returns,
   Cli_Menu_Interactive_ContextMenu_Action,
   Cli_Menu_Interactive_ContextMenu_AddNewToken,
   Cli_Menu_Interactive_ContextMenu_AddSecretPath,
@@ -154,17 +188,55 @@ import type {
   Cli_Menu_Interactive_ContextMenu_Updates,
   Cli_Menu_Interactive_ContextMenu_UseSession,
   Cli_Menu_Interactive_ContextMenu_UseSessionResponse,
+  Cli_Menu_Interactive_GetWorkerConfigChoices_ConfigDirs,
+  Cli_Menu_Interactive_GetWorkerConfigChoices_ConfigPath,
+  Cli_Menu_Interactive_GetWorkerConfigChoices_Current,
+  Cli_Menu_Interactive_GetWorkerConfigChoices_CurrentConfigPath,
+  Cli_Menu_Interactive_GetWorkerConfigChoices_FolderName,
+  Cli_Menu_Interactive_GetWorkerConfigChoices_Label,
+  Cli_Menu_Interactive_GetWorkerConfigChoices_Returns,
   Cli_Menu_Interactive_InteractiveMenu_Action,
-  Cli_Menu_Interactive_InteractiveMenu_ConfigDirResponse,
   Cli_Menu_Interactive_InteractiveMenu_ConfigDirs,
   Cli_Menu_Interactive_InteractiveMenu_ConfigPath,
-  Cli_Menu_Interactive_InteractiveMenu_DefaultConfigDir,
   Cli_Menu_Interactive_InteractiveMenu_ErrorMessage,
   Cli_Menu_Interactive_InteractiveMenu_Header,
+  Cli_Menu_Interactive_InteractiveMenu_ManagedNextPath,
   Cli_Menu_Interactive_InteractiveMenu_Response,
   Cli_Menu_Interactive_InteractiveMenu_Returns,
   Cli_Menu_Interactive_InteractiveMenu_Running,
+  Cli_Menu_Interactive_InteractiveMenu_SwitchedNextPath,
   Cli_Menu_Interactive_InteractiveMenu_Version,
+  Cli_Menu_Interactive_ManageWorkerFolders_Action,
+  Cli_Menu_Interactive_ManageWorkerFolders_ActionChoice,
+  Cli_Menu_Interactive_ManageWorkerFolders_ActiveConfigPath,
+  Cli_Menu_Interactive_ManageWorkerFolders_CandidateDir,
+  Cli_Menu_Interactive_ManageWorkerFolders_ConfirmAnswer,
+  Cli_Menu_Interactive_ManageWorkerFolders_DeletePickFolder,
+  Cli_Menu_Interactive_ManageWorkerFolders_Folders,
+  Cli_Menu_Interactive_ManageWorkerFolders_LegacyPresent,
+  Cli_Menu_Interactive_ManageWorkerFolders_MigratedConfig,
+  Cli_Menu_Interactive_ManageWorkerFolders_NewDir,
+  Cli_Menu_Interactive_ManageWorkerFolders_NewName,
+  Cli_Menu_Interactive_ManageWorkerFolders_NewNameAnswer,
+  Cli_Menu_Interactive_ManageWorkerFolders_NextConfigPath,
+  Cli_Menu_Interactive_ManageWorkerFolders_OldFolderDir,
+  Cli_Menu_Interactive_ManageWorkerFolders_OldName,
+  Cli_Menu_Interactive_ManageWorkerFolders_PickFolder,
+  Cli_Menu_Interactive_ManageWorkerFolders_RemainingConfigs,
+  Cli_Menu_Interactive_ManageWorkerFolders_RenamedConfig,
+  Cli_Menu_Interactive_ManageWorkerFolders_Result,
+  Cli_Menu_Interactive_ManageWorkerFolders_Returns,
+  Cli_Menu_Interactive_ManageWorkerFolders_TargetAnswer,
+  Cli_Menu_Interactive_ManageWorkerFolders_TargetFolderDir,
+  Cli_Menu_Interactive_ManageWorkerFolders_TargetName,
+  Cli_Menu_Interactive_PickOrCreateWorkerConfig_CandidateConfig,
+  Cli_Menu_Interactive_PickOrCreateWorkerConfig_ConfigDirs,
+  Cli_Menu_Interactive_PickOrCreateWorkerConfig_CreatedName,
+  Cli_Menu_Interactive_PickOrCreateWorkerConfig_CreatedPath,
+  Cli_Menu_Interactive_PickOrCreateWorkerConfig_CurrentConfigPath,
+  Cli_Menu_Interactive_PickOrCreateWorkerConfig_FolderAnswer,
+  Cli_Menu_Interactive_PickOrCreateWorkerConfig_Pick,
+  Cli_Menu_Interactive_PickOrCreateWorkerConfig_Returns,
   Cli_Menu_Interactive_ServerMenu_Action,
   Cli_Menu_Interactive_ServerMenu_Answers,
   Cli_Menu_Interactive_ServerMenu_AnswersName,
@@ -208,10 +280,405 @@ import type {
   Cli_Menu_Interactive_SettingsFlow_Returns,
   Cli_Menu_Interactive_SettingsFlow_ShowResponseOutput,
   Cli_Menu_Interactive_SettingsFlow_ShowResponseOutputResponse,
+  Cli_Menu_Interactive_SettingsFlow_TrimmedValue,
   Cli_Menu_Interactive_SettingsFlow_UpdateErrorMessage,
   Cli_Menu_Interactive_SettingsFlow_WorkerName,
   Cli_Menu_Interactive_SettingsFlow_WorkerNameResponse,
 } from '../../types/cli/menu/interactive.d.ts';
+
+/**
+ * CLI - Menu - Interactive - Ask Prompts.
+ *
+ * Wraps prompts() with an onCancel handler so Ctrl+C exits the current prompt
+ * cleanly without mutating files.
+ *
+ * @param {Cli_Menu_Interactive_AskPrompts_Questions} questions - Questions.
+ *
+ * @returns {Cli_Menu_Interactive_AskPrompts_Returns}
+ *
+ * @since 2.7.0
+ */
+async function askPrompts(questions: Cli_Menu_Interactive_AskPrompts_Questions): Cli_Menu_Interactive_AskPrompts_Returns {
+  const cancelState: Cli_Menu_Interactive_AskPrompts_CancelState = { cancelled: false };
+  const result: Cli_Menu_Interactive_AskPrompts_Result = await prompts(questions, {
+    onCancel: () => {
+      Reflect.set(cancelState, 'cancelled', true);
+
+      return false;
+    },
+  });
+
+  if (cancelState['cancelled'] === true) {
+    return undefined;
+  }
+
+  return result;
+}
+
+/**
+ * CLI - Menu - Interactive - Get Worker Config Choices.
+ *
+ * Builds the worker folder picker choices: each folder as "name (path)" with the
+ * current one marked, then Create and Go back (or Exit before any folder is open).
+ *
+ * @param {Cli_Menu_Interactive_GetWorkerConfigChoices_ConfigDirs}        configDirs          - Config dirs.
+ * @param {Cli_Menu_Interactive_GetWorkerConfigChoices_CurrentConfigPath} [currentConfigPath] - Current config path.
+ *
+ * @returns {Cli_Menu_Interactive_GetWorkerConfigChoices_Returns}
+ *
+ * @since 2.7.0
+ */
+function getWorkerConfigChoices(configDirs: Cli_Menu_Interactive_GetWorkerConfigChoices_ConfigDirs, currentConfigPath?: Cli_Menu_Interactive_GetWorkerConfigChoices_CurrentConfigPath): Cli_Menu_Interactive_GetWorkerConfigChoices_Returns {
+  return [
+    ...configDirs.map((configDir) => {
+      const configPath: Cli_Menu_Interactive_GetWorkerConfigChoices_ConfigPath = join(configDir, CONFIG_FILE_NAME);
+      const folderName: Cli_Menu_Interactive_GetWorkerConfigChoices_FolderName = getWorkerFolderName(configPath);
+      const label: Cli_Menu_Interactive_GetWorkerConfigChoices_Label = (folderName === undefined) ? configPath : `${folderName} (${configDir})`;
+      const current: Cli_Menu_Interactive_GetWorkerConfigChoices_Current = currentConfigPath !== undefined && resolve(currentConfigPath) === resolve(configPath);
+
+      return {
+        title: (current === true) ? `${label} (current)` : label,
+        value: configPath,
+      };
+    }),
+    {
+      title: '+ Create new worker folder',
+      value: '__create__',
+    },
+    {
+      title: chalk.dim((currentConfigPath === undefined) ? 'Exit' : 'Go back'),
+      value: '__back__',
+    },
+  ];
+}
+
+/**
+ * CLI - Menu - Interactive - Pick Or Create Worker Config.
+ *
+ * Lets the user select among discovered config.json folders or create a new
+ * worker folder seeded from config.sample.json. Returns undefined on Go back.
+ *
+ * @param {Cli_Menu_Interactive_PickOrCreateWorkerConfig_ConfigDirs}        configDirs          - Config dirs.
+ * @param {Cli_Menu_Interactive_PickOrCreateWorkerConfig_CurrentConfigPath} [currentConfigPath] - Current config path.
+ *
+ * @returns {Cli_Menu_Interactive_PickOrCreateWorkerConfig_Returns}
+ *
+ * @since 2.7.0
+ */
+async function pickOrCreateWorkerConfig(configDirs: Cli_Menu_Interactive_PickOrCreateWorkerConfig_ConfigDirs, currentConfigPath?: Cli_Menu_Interactive_PickOrCreateWorkerConfig_CurrentConfigPath): Cli_Menu_Interactive_PickOrCreateWorkerConfig_Returns {
+  const pick: Cli_Menu_Interactive_PickOrCreateWorkerConfig_Pick = await askPrompts({
+    type: 'select',
+    name: 'target',
+    message: chalk.cyan('Select a worker folder'),
+    choices: getWorkerConfigChoices(configDirs, currentConfigPath),
+  });
+
+  if (
+    pick === undefined
+    || typeof pick['target'] !== 'string'
+    || pick['target'] === '__back__'
+  ) {
+    return undefined;
+  }
+
+  if (pick['target'] !== '__create__') {
+    return pick['target'];
+  }
+
+  const folderAnswer: Cli_Menu_Interactive_PickOrCreateWorkerConfig_FolderAnswer = await askPrompts({
+    type: 'text',
+    name: 'folderName',
+    message: 'New worker folder name (for example, client-a):',
+    validate: (value) => {
+      if (typeof value !== 'string' || Bootstrap.isValidConfigSubdirName(value.trim()) === false) {
+        return workerFolderNameRule;
+      }
+
+      try {
+        const candidateConfig: Cli_Menu_Interactive_PickOrCreateWorkerConfig_CandidateConfig = join(Bootstrap.getConfigSubdirPath(APP_NAME, value.trim()), CONFIG_FILE_NAME);
+
+        if (existsSync(candidateConfig) === true) {
+          return `Worker folder "${value.trim()}" already exists.`;
+        }
+      } catch (error) {
+        return (error instanceof Error) ? error['message'] : String(error);
+      }
+
+      return true;
+    },
+  });
+
+  if (folderAnswer === undefined || typeof folderAnswer['folderName'] !== 'string') {
+    return undefined;
+  }
+
+  try {
+    const createdName: Cli_Menu_Interactive_PickOrCreateWorkerConfig_CreatedName = folderAnswer['folderName'].trim();
+    const createdPath: Cli_Menu_Interactive_PickOrCreateWorkerConfig_CreatedPath = createWorkerFolder(createdName);
+
+    Logger.info(getCreatedWorkerFolderMessage(createdName, createdPath));
+
+    return createdPath;
+  } catch (error) {
+    Logger.error((error instanceof Error) ? error['message'] : String(error));
+
+    return undefined;
+  }
+}
+
+/**
+ * CLI - Menu - Interactive - Manage Worker Folders.
+ *
+ * Opens the worker folder management submenu for moving old config files into
+ * a worker folder, renaming a worker folder, or deleting one with confirmation.
+ *
+ * @param {Cli_Menu_Interactive_ManageWorkerFolders_ActiveConfigPath} activeConfigPath - Active config path.
+ *
+ * @returns {Cli_Menu_Interactive_ManageWorkerFolders_Returns}
+ *
+ * @since 2.7.0
+ */
+async function manageWorkerFolders(activeConfigPath: Cli_Menu_Interactive_ManageWorkerFolders_ActiveConfigPath): Cli_Menu_Interactive_ManageWorkerFolders_Returns {
+  const legacyPresent: Cli_Menu_Interactive_ManageWorkerFolders_LegacyPresent = hasLegacyRootConfig();
+  const actionChoice: Cli_Menu_Interactive_ManageWorkerFolders_ActionChoice = await askPrompts({
+    type: 'select',
+    name: 'action',
+    message: chalk.cyan('Manage Worker Folders'),
+    choices: [
+      {
+        title: (legacyPresent === true) ? 'Move Old Config Files into a Worker Folder (old files found)' : 'Move Old Config Files into a Worker Folder',
+        value: 'migrate',
+      },
+      {
+        title: 'Rename Worker Folder',
+        value: 'rename',
+      },
+      {
+        title: 'Delete Worker Folder',
+        value: 'delete',
+      },
+      {
+        title: chalk.dim('Go back'),
+        value: 'back',
+      },
+    ],
+  });
+
+  if (
+    actionChoice === undefined
+    || typeof actionChoice['action'] !== 'string'
+    || actionChoice['action'] === 'back'
+  ) {
+    return undefined;
+  }
+
+  const action: Cli_Menu_Interactive_ManageWorkerFolders_Action = actionChoice['action'];
+
+  if (action === 'migrate') {
+    if (legacyPresent === false) {
+      Logger.info('No old config files found to move.');
+
+      return undefined;
+    }
+
+    const targetAnswer: Cli_Menu_Interactive_ManageWorkerFolders_TargetAnswer = await askPrompts({
+      type: 'text',
+      name: 'targetFolder',
+      message: 'Worker folder to move the old files into:',
+      initial: DEFAULT_WORKER_FOLDER,
+      validate: (value) => {
+        if (typeof value !== 'string' || Bootstrap.isValidConfigSubdirName(value.trim()) === false) {
+          return workerFolderNameRule;
+        }
+
+        try {
+          Bootstrap.getConfigSubdirPath(APP_NAME, value.trim());
+        } catch (error) {
+          return (error instanceof Error) ? error['message'] : String(error);
+        }
+
+        return true;
+      },
+    });
+
+    if (targetAnswer === undefined || typeof targetAnswer['targetFolder'] !== 'string') {
+      return undefined;
+    }
+
+    try {
+      const result: Cli_Menu_Interactive_ManageWorkerFolders_Result = migrateLegacyRootConfig(targetAnswer['targetFolder'].trim());
+
+      if (result['moved'].length > 0) {
+        Logger.info(`Moved ${result['moved'].join(', ')} into "${result['targetPath']}".`);
+      }
+
+      if (result['skipped'].length > 0) {
+        Logger.warn(getMigrateSkippedMessage(result));
+      }
+
+      if (result['moved'].length === 0 && result['skipped'].length === 0) {
+        Logger.info('No old config files found to move.');
+
+        return undefined;
+      }
+
+      const migratedConfig: Cli_Menu_Interactive_ManageWorkerFolders_MigratedConfig = join(result['targetPath'], CONFIG_FILE_NAME);
+
+      if (existsSync(migratedConfig) === true) {
+        if (resolve(migratedConfig) !== resolve(activeConfigPath)) {
+          Logger.info(`Switched active worker config to "${migratedConfig}".`);
+        }
+
+        return migratedConfig;
+      }
+
+      return undefined;
+    } catch (error) {
+      Logger.error((error instanceof Error) ? error['message'] : String(error));
+
+      return undefined;
+    }
+  }
+
+  const folders: Cli_Menu_Interactive_ManageWorkerFolders_Folders = listWorkerFolders();
+
+  if (folders.length === 0) {
+    Logger.info('No worker folders found.');
+
+    return undefined;
+  }
+
+  if (action === 'rename') {
+    const pickFolder: Cli_Menu_Interactive_ManageWorkerFolders_PickFolder = await askPrompts({
+      type: 'select',
+      name: 'folderDir',
+      message: chalk.cyan('Select a worker folder to rename'),
+      choices: folders.map((folderDir) => ({
+        title: `${basename(folderDir)} (${folderDir})`,
+        value: folderDir,
+      })),
+    });
+
+    if (pickFolder === undefined || typeof pickFolder['folderDir'] !== 'string') {
+      return undefined;
+    }
+
+    const oldFolderDir: Cli_Menu_Interactive_ManageWorkerFolders_OldFolderDir = pickFolder['folderDir'];
+    const oldName: Cli_Menu_Interactive_ManageWorkerFolders_OldName = basename(oldFolderDir);
+    const newNameAnswer: Cli_Menu_Interactive_ManageWorkerFolders_NewNameAnswer = await askPrompts({
+      type: 'text',
+      name: 'newName',
+      message: `New name for "${oldName}":`,
+      validate: (value) => {
+        if (typeof value !== 'string' || Bootstrap.isValidConfigSubdirName(value.trim()) === false) {
+          return workerFolderNameRule;
+        }
+
+        if (value.trim() === oldName) {
+          return `Folder is already named "${oldName}".`;
+        }
+
+        try {
+          const candidateDir: Cli_Menu_Interactive_ManageWorkerFolders_CandidateDir = Bootstrap.getConfigSubdirPath(APP_NAME, value.trim());
+
+          if (existsSync(candidateDir) === true) {
+            return `Worker folder "${value.trim()}" already exists.`;
+          }
+        } catch (error) {
+          return (error instanceof Error) ? error['message'] : String(error);
+        }
+
+        return true;
+      },
+    });
+
+    if (newNameAnswer === undefined || typeof newNameAnswer['newName'] !== 'string') {
+      return undefined;
+    }
+
+    const newName: Cli_Menu_Interactive_ManageWorkerFolders_NewName = newNameAnswer['newName'].trim();
+
+    try {
+      const newDir: Cli_Menu_Interactive_ManageWorkerFolders_NewDir = renameWorkerFolder(oldName, newName);
+
+      Logger.info(`Renamed worker folder "${oldName}" to "${newName}" at "${newDir}".`);
+
+      if (dirname(resolve(activeConfigPath)) === resolve(oldFolderDir)) {
+        const renamedConfig: Cli_Menu_Interactive_ManageWorkerFolders_RenamedConfig = join(newDir, CONFIG_FILE_NAME);
+
+        if (resolve(renamedConfig) !== resolve(activeConfigPath)) {
+          Logger.info(`Switched active worker config to "${renamedConfig}".`);
+        }
+
+        return renamedConfig;
+      }
+
+      return undefined;
+    } catch (error) {
+      Logger.error((error instanceof Error) ? error['message'] : String(error));
+
+      return undefined;
+    }
+  }
+
+  if (action === 'delete') {
+    const deletePickFolder: Cli_Menu_Interactive_ManageWorkerFolders_DeletePickFolder = await askPrompts({
+      type: 'select',
+      name: 'folderDir',
+      message: chalk.cyan('Select a worker folder to delete'),
+      choices: folders.map((folderDir) => ({
+        title: (dirname(resolve(activeConfigPath)) === resolve(folderDir)) ? `${basename(folderDir)} (${folderDir}) (current)` : `${basename(folderDir)} (${folderDir})`,
+        value: folderDir,
+      })),
+    });
+
+    if (deletePickFolder === undefined || typeof deletePickFolder['folderDir'] !== 'string') {
+      return undefined;
+    }
+
+    const targetFolderDir: Cli_Menu_Interactive_ManageWorkerFolders_TargetFolderDir = deletePickFolder['folderDir'];
+    const targetName: Cli_Menu_Interactive_ManageWorkerFolders_TargetName = basename(targetFolderDir);
+    const confirmAnswer: Cli_Menu_Interactive_ManageWorkerFolders_ConfirmAnswer = await askPrompts({
+      type: 'confirm',
+      name: 'confirmed',
+      message: getDeleteWorkerFolderPrompt(targetName, dirname(resolve(activeConfigPath)) === resolve(targetFolderDir)),
+      initial: false,
+    });
+
+    if (confirmAnswer === undefined || confirmAnswer['confirmed'] !== true) {
+      Logger.warn('Deletion cancelled.');
+
+      return undefined;
+    }
+
+    try {
+      deleteWorkerFolder(targetName);
+
+      Logger.info(`Deleted worker folder "${targetName}".`);
+
+      if (dirname(resolve(activeConfigPath)) === resolve(targetFolderDir)) {
+        const remainingConfigs: Cli_Menu_Interactive_ManageWorkerFolders_RemainingConfigs = discoverConfigDirs();
+        const nextConfigPath: Cli_Menu_Interactive_ManageWorkerFolders_NextConfigPath = resolveActiveConfigPath();
+
+        if (remainingConfigs.length === 0) {
+          Logger.info(`No worker folders left. Switched to a new "${DEFAULT_WORKER_FOLDER}" worker folder at "${nextConfigPath}".`);
+        } else {
+          Logger.info(`Switched active worker config to "${nextConfigPath}".`);
+        }
+
+        return nextConfigPath;
+      }
+
+      return undefined;
+    } catch (error) {
+      Logger.error((error instanceof Error) ? error['message'] : String(error));
+
+      return undefined;
+    }
+  }
+
+  return undefined;
+}
 
 /**
  * CLI - Menu - Interactive - Menu.
@@ -240,28 +707,18 @@ async function interactiveMenu(configDirs: Cli_Menu_Interactive_InteractiveMenu_
   let configPath: Cli_Menu_Interactive_InteractiveMenu_ConfigPath = undefined;
 
   if (configDirs['length'] > 1) {
-    const configDirResponse: Cli_Menu_Interactive_InteractiveMenu_ConfigDirResponse = await prompts({
-      type: 'select',
-      name: 'dir',
-      message: chalk.cyan('Multiple config files found. Which one?'),
-      choices: configDirs.map((configDir) => ({
-        title: join(configDir, 'config.json'),
-        value: configDir,
-      })),
-    });
+    configPath = await pickOrCreateWorkerConfig(configDirs);
 
-    if (configDirResponse['dir'] === undefined) {
+    if (configPath === undefined) {
       return;
     }
-
-    configPath = join(configDirResponse['dir'], 'config.json');
   } else if (configDirs['length'] === 1) {
-    configPath = join(configDirs[0]!, 'config.json');
+    configPath = join(configDirs[0]!, CONFIG_FILE_NAME);
   } else {
-    const defaultConfigDir: Cli_Menu_Interactive_InteractiveMenu_DefaultConfigDir = Bootstrap.getConfigDir('ntfy-reverse-proxy');
-
-    configPath = join(defaultConfigDir, 'config.json');
+    configPath = resolveActiveConfigPath();
   }
+
+  loadEnvForConfig(dirname(resolve(configPath)));
 
   let running: Cli_Menu_Interactive_InteractiveMenu_Running = true;
 
@@ -269,7 +726,7 @@ async function interactiveMenu(configDirs: Cli_Menu_Interactive_InteractiveMenu_
     const response: Cli_Menu_Interactive_InteractiveMenu_Response = await prompts({
       type: 'select',
       name: 'action',
-      message: chalk.cyan('What would you like to do?'),
+      message: chalk.cyan(`What would you like to do? (${configPath})`),
       choices: [
         {
           title: 'Manage Servers',
@@ -286,6 +743,14 @@ async function interactiveMenu(configDirs: Cli_Menu_Interactive_InteractiveMenu_
         {
           title: 'Deploy',
           value: 'deploy',
+        },
+        {
+          title: 'Switch Worker Folder',
+          value: 'switch-worker',
+        },
+        {
+          title: 'Manage Worker Folders',
+          value: 'manage-workers',
         },
         {
           title: 'Exit',
@@ -315,6 +780,20 @@ async function interactiveMenu(configDirs: Cli_Menu_Interactive_InteractiveMenu_
         const errorMessage: Cli_Menu_Interactive_InteractiveMenu_ErrorMessage = (error instanceof Error) ? error['message'] : String(error);
 
         Logger.error(`Error: ${errorMessage}`);
+      }
+    } else if (action === 'switch-worker') {
+      const switchedNextPath: Cli_Menu_Interactive_InteractiveMenu_SwitchedNextPath = await pickOrCreateWorkerConfig(discoverConfigDirs(), configPath);
+
+      if (switchedNextPath !== undefined) {
+        configPath = switchedNextPath;
+        loadEnvForConfig(dirname(resolve(configPath)));
+      }
+    } else if (action === 'manage-workers') {
+      const managedNextPath: Cli_Menu_Interactive_InteractiveMenu_ManagedNextPath = await manageWorkerFolders(configPath);
+
+      if (managedNextPath !== undefined) {
+        configPath = managedNextPath;
+        loadEnvForConfig(dirname(resolve(configPath)));
       }
     }
   }
@@ -572,7 +1051,7 @@ async function serverMenu(configPath: Cli_Menu_Interactive_ServerMenu_ConfigPath
             if (confirmed === true) {
               removeServer(configPath, removeName);
 
-              Logger.info(`Server "${removeName}" removed. Run "nrp deploy" to apply.`);
+              Logger.info(`Server "${removeName}" removed. ${getDeployHint(configPath)}`);
             }
           }
         }
@@ -1192,7 +1671,7 @@ async function contextMenu(configPath: Cli_Menu_Interactive_ContextMenu_ConfigPa
                 const editSettings: Cli_Menu_Interactive_ContextMenu_EditSettings = getSettings(configPath);
 
                 if (editedContext !== undefined) {
-                  Logger.info(`  Secret URL: https://${editedContext['id']}.${editSettings['base_domain']}${SECRET_PATH_PREFIX}${newSecretPath}`);
+                  Logger.info(`  Secret URL: ${buildContextUrl(editSettings, editedContext['id'], newSecretPath, undefined)}`);
                 }
               }
             }
@@ -1243,7 +1722,7 @@ async function contextMenu(configPath: Cli_Menu_Interactive_ContextMenu_ConfigPa
             if (confirmed === true) {
               removeContext(configPath, removeName);
 
-              Logger.info(`Context "${removeName}" removed. Run "nrp deploy" to apply.`);
+              Logger.info(`Context "${removeName}" removed. ${getDeployHint(configPath)}`);
             }
           }
         }
@@ -1271,6 +1750,9 @@ async function contextMenu(configPath: Cli_Menu_Interactive_ContextMenu_ConfigPa
 async function addContextFlow(configPath: Cli_Menu_Interactive_AddContextFlow_ConfigPath, servers: Cli_Menu_Interactive_AddContextFlow_Servers): Cli_Menu_Interactive_AddContextFlow_Returns {
   const autoId: Cli_Menu_Interactive_AddContextFlow_AutoId = generateId();
 
+  // Email Routing runs on a zone, so a Worker on workers.dev can't receive email until it has a base domain.
+  const emailAllowed: Cli_Menu_Interactive_AddContextFlow_EmailAllowed = hasCustomDomain(getSettings(configPath)['base_domain']);
+
   const typeResponse: Cli_Menu_Interactive_AddContextFlow_TypeResponse = await prompts({
     type: 'select',
     name: 'contextType',
@@ -1283,6 +1765,10 @@ async function addContextFlow(configPath: Cli_Menu_Interactive_AddContextFlow_Co
       {
         title: 'Email',
         value: 'email',
+        ...((emailAllowed === false) ? {
+          description: 'Needs a base domain. Set one in Settings first.',
+          disabled: true,
+        } : {}),
       },
     ],
   });
@@ -1663,7 +2149,7 @@ async function addContextFlow(configPath: Cli_Menu_Interactive_AddContextFlow_Co
     const addSettings: Cli_Menu_Interactive_AddContextFlow_AddSettings = getSettings(configPath);
 
     if (addedContext !== undefined) {
-      Logger.info(`  Secret URL: https://${addedContext['id']}.${addSettings['base_domain']}${SECRET_PATH_PREFIX}${resolvedSecretPath}`);
+      Logger.info(`  Secret URL: ${buildContextUrl(addSettings, addedContext['id'], resolvedSecretPath, undefined)}`);
     }
   }
 
@@ -1710,9 +2196,17 @@ async function settingsFlow(configPath: Cli_Menu_Interactive_SettingsFlow_Config
   const baseDomainResponse: Cli_Menu_Interactive_SettingsFlow_BaseDomainResponse = await prompts({
     type: 'text',
     name: 'base_domain',
-    message: 'Base domain:',
-    initial: currentSettings['base_domain'],
-    validate: (value) => value.trim()['length'] > 0 || 'Base domain is required',
+    message: 'Base domain (leave empty to use the free workers.dev address):',
+    initial: currentSettings['base_domain'] ?? '',
+    validate: (value) => {
+      const trimmedValue: Cli_Menu_Interactive_SettingsFlow_TrimmedValue = value.trim();
+
+      return (
+        trimmedValue === ''
+        || LIB_REGEX_BASE_DOMAIN.test(trimmedValue) === true
+        || 'Enter a domain such as ntfy.example.com, or leave it empty'
+      );
+    },
   });
 
   const baseDomain: Cli_Menu_Interactive_SettingsFlow_BaseDomain = baseDomainResponse['base_domain'];
@@ -1735,13 +2229,14 @@ async function settingsFlow(configPath: Cli_Menu_Interactive_SettingsFlow_Config
   }
 
   try {
+    // An empty base domain is removed from the settings, which serves the Worker on workers.dev.
     updateSettings(configPath, {
       worker_name: workerName,
-      base_domain: baseDomain,
+      base_domain: (baseDomain.trim() !== '') ? baseDomain.trim() : undefined,
       show_response_output: showResponseOutput,
     });
 
-    Logger.info('Settings updated. Run "nrp deploy" to apply.');
+    Logger.info(`Settings updated. ${getDeployHint(configPath)}`);
   } catch (error) {
     const updateErrorMessage: Cli_Menu_Interactive_SettingsFlow_UpdateErrorMessage = (error instanceof Error) ? error['message'] : String(error);
 
@@ -1752,5 +2247,6 @@ async function settingsFlow(configPath: Cli_Menu_Interactive_SettingsFlow_Config
 }
 
 export {
+  getWorkerConfigChoices,
   interactiveMenu,
 };

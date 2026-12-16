@@ -129,7 +129,7 @@ function run() {
       throw new Error(validationErrorLines.join('\n'));
     }
 
-    const generatedConfigPath = join(configHomeDirectory, packageName, 'config.json');
+    const generatedConfigPath = join(configHomeDirectory, packageName, 'default', 'config.json');
 
     if (existsSync(generatedConfigPath) === false) {
       throw new Error('The CLI did not create "config.json" from the packaged sample.');

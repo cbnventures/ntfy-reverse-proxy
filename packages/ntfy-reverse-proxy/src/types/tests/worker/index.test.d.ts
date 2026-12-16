@@ -34,6 +34,12 @@ export type Tests_Worker_Index_SendResult = Worker_Pipeline_Send_Result & {};
 
 export type Tests_Worker_Index_Env = Record<string, string | KVNamespace | Worker_Pipeline_Deliver_Namespace | undefined>;
 
+export type Tests_Worker_Index_MockWorkersDevConfig = Lib_Schema_ConfigSchema & {};
+
+export type Tests_Worker_Index_MockWorkersDevConfigWithSecretPath = Lib_Schema_ConfigSchema & {};
+
+export type Tests_Worker_Index_MockWorkersDevConfigWithSession = Lib_Schema_ConfigSchema & {};
+
 /**
  * Tests - Worker - Index - cloudflare:workers.
  *
@@ -544,3 +550,79 @@ export type Tests_Worker_Index_HandleRequest_SuppressesAuthErrorNotificationWhen
 export type Tests_Worker_Index_HandleRequest_SuppressesAuthErrorNotificationWhenErrorEventsExcludesAuthentication_Request = Request;
 
 export type Tests_Worker_Index_HandleRequest_SuppressesAuthErrorNotificationWhenErrorEventsExcludesAuthentication_Response = Response;
+
+/**
+ * Tests - Worker - Index - Workers Dev Routing - Answers An Unknown Or Missing Path Segment With 404.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Worker_Index_WorkersDevRouting_AnswersAnUnknownOrMissingPathSegmentWith404_Responses = Response[];
+
+/**
+ * Tests - Worker - Index - Workers Dev Routing - Checks The Secret Path After The Context Segment.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Worker_Index_WorkersDevRouting_ChecksTheSecretPathAfterTheContextSegment_MockFetch = ReturnType<typeof vi['fn']>;
+
+export type Tests_Worker_Index_WorkersDevRouting_ChecksTheSecretPathAfterTheContextSegment_Accepted = Response[];
+
+export type Tests_Worker_Index_WorkersDevRouting_ChecksTheSecretPathAfterTheContextSegment_Rejected = Response[];
+
+export type Tests_Worker_Index_WorkersDevRouting_ChecksTheSecretPathAfterTheContextSegment_Unknown = Response;
+
+export type Tests_Worker_Index_WorkersDevRouting_ChecksTheSecretPathAfterTheContextSegment_UnknownBody = string;
+
+export type Tests_Worker_Index_WorkersDevRouting_ChecksTheSecretPathAfterTheContextSegment_RejectedBodies = string[];
+
+/**
+ * Tests - Worker - Index - Workers Dev Routing - Hands Out Session Tokens On The Context Session Path.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Worker_Index_WorkersDevRouting_HandsOutSessionTokensOnTheContextSessionPath_Response = Response;
+
+export type Tests_Worker_Index_WorkersDevRouting_HandsOutSessionTokensOnTheContextSessionPath_Body = Record<string, unknown>;
+
+/**
+ * Tests - Worker - Index - Workers Dev Routing - Keeps Host Routing On The Custom Domain.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Worker_Index_WorkersDevRouting_KeepsHostRoutingOnTheCustomDomain_Responses = Response[];
+
+/**
+ * Tests - Worker - Index - Workers Dev Routing - Keeps The Context Segment And Redacts The Secret In Error Attachments.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Worker_Index_WorkersDevRouting_KeepsTheContextSegmentAndRedactsTheSecretInErrorAttachments_MockFetch = ReturnType<typeof vi['fn']>;
+
+export type Tests_Worker_Index_WorkersDevRouting_KeepsTheContextSegmentAndRedactsTheSecretInErrorAttachments_Response = Response;
+
+export type Tests_Worker_Index_WorkersDevRouting_KeepsTheContextSegmentAndRedactsTheSecretInErrorAttachments_AttachmentInit = RequestInit;
+
+export type Tests_Worker_Index_WorkersDevRouting_KeepsTheContextSegmentAndRedactsTheSecretInErrorAttachments_AttachmentText = string;
+
+export type Tests_Worker_Index_WorkersDevRouting_KeepsTheContextSegmentAndRedactsTheSecretInErrorAttachments_AttachmentBody = ArrayBuffer;
+
+/**
+ * Tests - Worker - Index - Workers Dev Routing - Lets A Localhost Context Header Name The Context Without A Base Domain.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Worker_Index_WorkersDevRouting_LetsALocalhostContextHeaderNameTheContextWithoutABaseDomain_Responses = Response[];
+
+/**
+ * Tests - Worker - Index - Workers Dev Routing - Redirects Plain Http On Workers Dev To Https.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Worker_Index_WorkersDevRouting_RedirectsPlainHttpOnWorkersDevToHttps_Response = Response;
+
+/**
+ * Tests - Worker - Index - Workers Dev Routing - Routes A Request By The First Path Segment.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Worker_Index_WorkersDevRouting_RoutesARequestByTheFirstPathSegment_Responses = Response[];

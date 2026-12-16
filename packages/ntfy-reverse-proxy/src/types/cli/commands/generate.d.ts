@@ -63,9 +63,9 @@ export type Cli_Commands_Generate_GenerateWranglerToml_HttpContexts = Array<Lib_
 
 export type Cli_Commands_Generate_GenerateWranglerToml_EmailContexts = Array<Lib_Schema_EmailContextConfig>;
 
-export type Cli_Commands_Generate_GenerateWranglerToml_RouteLines = string[];
-
 export type Cli_Commands_Generate_GenerateWranglerToml_Lines = string[];
+
+export type Cli_Commands_Generate_GenerateWranglerToml_RouteLines = string[];
 
 /**
  * CLI - Commands - Generate - Get Wrangler Toml Path.

@@ -76,6 +76,17 @@ docker run -v /etc/ssl/certs:/etc/ssl/certs:ro ...
 
 On Synology NAS, the cert path is `/etc/ssl/certs/`. Add this volume mount and restart the container.
 
+## No workers.dev Subdomain
+
+**Symptom**: Deploy stops before uploading the Worker with `This Cloudflare account has no workers.dev subdomain yet, so the Worker would have no public address.`
+
+**Cause**: You deployed without a `base_domain`, and your Cloudflare account has never chosen a workers.dev subdomain.
+
+**Solution**:
+
+- Open the link in the message (`https://dash.cloudflare.com/{account-id}/workers/onboarding`) and register a subdomain.
+- Run deploy again. It prints the Worker URL and each context's full URL once the subdomain exists.
+
 ## 404 Not Found
 
 **Symptom**: POST requests return a JSON error like `{"status": "error", "message": "No context found for http identifier: ..."}`.
@@ -85,7 +96,8 @@ On Synology NAS, the cert path is `/etc/ssl/certs/`. Add this volume mount and r
 **Solution**:
 
 - Check that the <Terminology title="One alert source: its address, interpreter, and topic" to="/docs/reference/terminology#how-it-works">context</Terminology> ID matches the subdomain: a request to `abc123.ntfy.example.com` needs a <Terminology title="One alert source: its address, interpreter, and topic" to="/docs/reference/terminology#how-it-works">context</Terminology> with `"id": "abc123"`.
-- Run `nrp validate` to check for config issues.
+- On workers.dev, the <Terminology title="One alert source: its address, interpreter, and topic" to="/docs/reference/terminology#how-it-works">context</Terminology> ID is the first part of the path: `https://{worker_name}.{account-subdomain}.workers.dev/abc123` needs `"id": "abc123"`.
+- Run `npx ntfy-reverse-proxy validate` to check for config issues.
 - Re-deploy after config changes — the <Terminology title="The proxy itself, running on your Cloudflare account" to="/docs/reference/terminology#how-it-works">worker</Terminology> uses the copy of the config bundled into it at deploy time.
 - A `POST` to `/session` that answers `Sessions are not enabled for this context` means the <Terminology title="One alert source: its address, interpreter, and topic" to="/docs/reference/terminology#how-it-works">context</Terminology> has no `session` field yet.
 
@@ -175,8 +187,8 @@ If the <Terminology title="One alert source: its address, interpreter, and topic
 
 **Solution**:
 
-- Run deploy (**Deploy** in the interactive menu or `nrp deploy`) — it automatically creates a <Terminology title="Remembers Statuspage incidents so you aren't told twice" to="/docs/reference/terminology#cloudflare-setup">KV namespace</Terminology> named `{worker_name}-kv` and binds it to the <Terminology title="The proxy itself, running on your Cloudflare account" to="/docs/reference/terminology#how-it-works">worker</Terminology>.
-- If you deploy with Wrangler yourself, add a `[[kv_namespaces]]` block with `binding = "KV"` and your namespace ID to `wrangler.toml`, because `nrp generate` leaves it out.
+- Run deploy (**Deploy** in the interactive menu or `npx ntfy-reverse-proxy deploy`) — it automatically creates a <Terminology title="Remembers Statuspage incidents so you aren't told twice" to="/docs/reference/terminology#cloudflare-setup">KV namespace</Terminology> named `{worker_name}-kv` and binds it to the <Terminology title="The proxy itself, running on your Cloudflare account" to="/docs/reference/terminology#how-it-works">worker</Terminology>.
+- If you deploy with Wrangler yourself, add a `[[kv_namespaces]]` block with `binding = "KV"` and your namespace ID to `wrangler.toml`, because `npx ntfy-reverse-proxy generate` leaves it out.
 - The <Terminology title="Turns one app's raw alert into a clean ntfy message" to="/docs/reference/terminology#how-it-works">interpreter</Terminology> stores incident state with a 24-hour TTL and skips duplicate update IDs.
 
 ## 405 Method Not Allowed

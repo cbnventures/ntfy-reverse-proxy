@@ -139,13 +139,13 @@ export type Lib_Schema_SessionConfig = {
 
 export type Lib_Schema_SettingsConfigWorkerName = string;
 
-export type Lib_Schema_SettingsConfigBaseDomain = string;
+export type Lib_Schema_SettingsConfigBaseDomain = string | undefined;
 
 export type Lib_Schema_SettingsConfigShowResponseOutput = boolean;
 
 export type Lib_Schema_SettingsConfig = {
   worker_name: Lib_Schema_SettingsConfigWorkerName;
-  base_domain: Lib_Schema_SettingsConfigBaseDomain;
+  base_domain?: Lib_Schema_SettingsConfigBaseDomain;
   show_response_output: Lib_Schema_SettingsConfigShowResponseOutput;
 };
 
@@ -178,8 +178,11 @@ export type Lib_Schema_CloudflareEnvelopeResult = unknown;
 
 export type Lib_Schema_CloudflareEnvelopeResultInfoCursor = string | undefined;
 
+export type Lib_Schema_CloudflareEnvelopeResultInfoTotalPages = number | undefined;
+
 export type Lib_Schema_CloudflareEnvelopeResultInfo = {
   cursor?: Lib_Schema_CloudflareEnvelopeResultInfoCursor;
+  total_pages?: Lib_Schema_CloudflareEnvelopeResultInfoTotalPages;
 };
 
 export type Lib_Schema_CloudflareEnvelopeResultInfoOrNull = Lib_Schema_CloudflareEnvelopeResultInfo | null | undefined;
@@ -271,6 +274,29 @@ export type Lib_Schema_CloudflareWorkerDomain = {
 };
 
 export type Lib_Schema_CloudflareWorkerDomains = Lib_Schema_CloudflareWorkerDomain[];
+
+export type Lib_Schema_CloudflareAccountId = string;
+
+export type Lib_Schema_CloudflareAccountName = string;
+
+export type Lib_Schema_CloudflareAccount = {
+  id: Lib_Schema_CloudflareAccountId;
+  name: Lib_Schema_CloudflareAccountName;
+};
+
+export type Lib_Schema_CloudflareAccounts = Lib_Schema_CloudflareAccount[];
+
+export type Lib_Schema_CloudflareTokenVerifyStatus = string;
+
+export type Lib_Schema_CloudflareTokenVerify = {
+  status: Lib_Schema_CloudflareTokenVerifyStatus;
+};
+
+export type Lib_Schema_CloudflareWorkersSubdomainName = string;
+
+export type Lib_Schema_CloudflareWorkersSubdomain = {
+  subdomain: Lib_Schema_CloudflareWorkersSubdomainName;
+};
 
 export type Lib_Schema_DnsOverHttpsAnswerStatus = number;
 

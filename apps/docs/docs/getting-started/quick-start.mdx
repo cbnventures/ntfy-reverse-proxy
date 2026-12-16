@@ -1,19 +1,21 @@
 ---
 id: quick-start
 title: Quick Start
-description: Install Reverse Proxy for ntfy, configure your first webhook context with the interactive CLI, and send a test notification through Cloudflare Workers.
+description: Run Reverse Proxy for ntfy with npx, configure your first webhook context with the interactive CLI, and send a test notification through Cloudflare Workers.
 sidebar_position: 1
 keywords:
   - ntfy reverse proxy
   - quick start
-  - installation
+  - npx
   - first notification
   - setup guide
 tags:
   - getting-started
-  - installation
+  - quickstart
 ---
 
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 import { Terminology } from '@cbnventures/docusaurus-preset-nova/blocks';
 
 Set up Reverse Proxy for ntfy from scratch and send your first push notification through Cloudflare Workers.
@@ -33,44 +35,49 @@ Your ntfy <Terminology title="One of your ntfy instances: a name, URL, and token
 See the [ntfy self-hosting documentation](https://docs.ntfy.sh/config/) for details.
 :::
 
-## Install
+## Run the CLI
 
-Install the package globally to use the `nrp` command anywhere:
+Run Reverse Proxy for ntfy directly with `npx` without installing anything. If you prefer to install it globally, `npm install -g ntfy-reverse-proxy` also makes the `ntfy-reverse-proxy` and short `nrp` commands available directly.
 
-```bash
-npm install -g ntfy-reverse-proxy
-```
+<Tabs groupId="install-state">
+  <TabItem value="npx" label="npx (no install)" default>
 
-Or run it directly without installing:
+    ```bash
+    npx ntfy-reverse-proxy
+    ```
 
-```bash
-npx ntfy-reverse-proxy
-```
+  </TabItem>
+  <TabItem value="global" label="Optional global install (ntfy-reverse-proxy / nrp)">
 
-Both `ntfy-reverse-proxy` and `nrp` are registered as CLI aliases — they do the same thing.
+    ```bash
+    npm install -g ntfy-reverse-proxy
+    ```
 
-The first command that needs configuration copies the starter template included with the npm package to your platform config directory. Global and `npx` installs don't require a repository clone or a separately downloaded `config.sample.json`.
+  </TabItem>
+</Tabs>
+
+The first command that needs configuration copies the starter template included with the npm package into the `default` worker folder under your platform config directory (`~/.config/ntfy-reverse-proxy/default/config.json` on Linux/macOS). Running with `npx` or via an optional global install doesn't require a repository clone or a separately downloaded `config.sample.json`.
 
 ## First-Time Setup
 
 The interactive config menu starts from the packaged template and guides you through everything you need for a working deployment.
 
-1. Run `nrp` to launch the interactive config menu.
+1. Run `npx ntfy-reverse-proxy` to launch the interactive config menu.
 2. **Add at least one ntfy <Terminology title="One of your ntfy instances: a name, URL, and token" to="/docs/reference/terminology#ntfy-servers-and-messages">server</Terminology>.** Each <Terminology title="One of your ntfy instances: a name, URL, and token" to="/docs/reference/terminology#ntfy-servers-and-messages">server</Terminology> needs a name, a URL starting with `https://`, and a token starting with `tk_`.
 3. **Add at least one <Terminology title="One alert source: its address, interpreter, and topic" to="/docs/reference/terminology#how-it-works">context</Terminology>.** Choose a name, <Terminology title="Turns one app's raw alert into a clean ntfy message" to="/docs/reference/terminology#how-it-works">interpreter</Terminology>, <Terminology title="The ntfy channel your phone subscribes to for alerts" to="/docs/reference/terminology#ntfy-servers-and-messages">topic</Terminology>, delivery mode, and assign one or more <Terminology title="One of your ntfy instances: a name, URL, and token" to="/docs/reference/terminology#ntfy-servers-and-messages">servers</Terminology>.
-4. **Update settings.** Set the `worker_name` and `base_domain` to match your Cloudflare domain.
-5. **Run `nrp validate`** from the CLI to check config integrity. Validation also runs automatically as part of the deploy step. This catches missing fields and invalid references before deployment.
+4. **Update settings.** Set the `worker_name`, and set `base_domain` to your Cloudflare domain, or leave it empty to use the free [workers.dev address](/docs/getting-started/deployment#workersdev-address).
+5. **Run `npx ntfy-reverse-proxy validate`** from the CLI to check config integrity. Validation also runs automatically as part of the deploy step. This catches missing fields and invalid references before deployment.
 6. **Run deploy** to generate `wrangler.toml` and deploy to Cloudflare Workers.
 
 The generated Worker configuration includes a SQLite-backed Durable Object automatically. You do not need to create a queue or database. It provides [durable delivery](/docs/features/durable-delivery/) by keeping a separate FIFO notification lane for each context.
 
 :::tip
-The CLI validates config against its schema on every load. You can also run the full validation manually with `nrp validate`, and **Deploy** in the interactive menu runs it before deploying.
+The CLI validates config against its schema on every load. You can also run the full validation manually with `npx ntfy-reverse-proxy validate`, and **Deploy** in the interactive menu runs it before deploying.
 :::
 
 ## Sending Your First Notification
 
-After deployment, each HTTP <Terminology title="One alert source: its address, interpreter, and topic" to="/docs/reference/terminology#how-it-works">context</Terminology> gets a subdomain route in the format `{context-id}.{base_domain}`. Test it with a simple `curl` command.
+After deployment, each HTTP <Terminology title="One alert source: its address, interpreter, and topic" to="/docs/reference/terminology#how-it-works">context</Terminology> gets a subdomain route in the format `{context-id}.{base_domain}`, or the path `/{context-id}` on the Worker's workers.dev address when there is no base domain. Test it with a simple `curl` command.
 
 ### Plain Text Notification
 

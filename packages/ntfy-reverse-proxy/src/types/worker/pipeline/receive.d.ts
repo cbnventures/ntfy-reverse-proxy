@@ -35,7 +35,7 @@ export type Worker_Pipeline_Receive_Result = {
 
 export type Worker_Pipeline_Receive_Request = Request;
 
-export type Worker_Pipeline_Receive_BaseDomain = string;
+export type Worker_Pipeline_Receive_BaseDomain = string | undefined;
 
 export type Worker_Pipeline_Receive_Returns = Promise<Worker_Pipeline_Receive_Result>;
 

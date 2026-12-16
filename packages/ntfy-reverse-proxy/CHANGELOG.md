@@ -1,5 +1,21 @@
 # ntfy-reverse-proxy
 
+## 2.7.0 - 2026-12-16
+
+### UPDATED
+- A worker now reads secrets only from the `.env` next to its `config.json`, then the shell. A `CLOUDFLARE_API_TOKEN` in a project folder or shared root `.env` is no longer picked up for a worker, so move it into the worker folder's `.env`. When the shared root `.env` still has `CLOUDFLARE_API_TOKEN` and the worker's `.env` doesn't, the CLI prints a one-line reminder with both paths.
+- Nova and Docusaurus preset to 0.65.0, which adds Nova's Vitest reporters to the test configs and refreshes the Docker conventions.
+
+### FIXED
+- Wrangler now runs in the folder that holds the worker's `wrangler.toml`, so a `.env` or `.env.local` in the folder you run the CLI from can no longer redirect your Cloudflare API token or set the account for another worker. The CLI ignores `NODE_OPTIONS` and other `NODE_*` keys in a worker `.env` when loading it, and says which key it skipped. `npm run dev` no longer passes the worker `.env`, with your Cloudflare API token, to the local Worker; `.dev.vars` still works. New worker folders are readable only by you, leftover temporary files from an interrupted save are cleaned up on the next save (never through a symlink), and `.env` values are read the same way everywhere, so a quoted value can contain `#` and be followed by a `# comment`. Saving a key that's indented in `.env` now replaces it instead of adding a second line. Moving old settings into a worker folder now leaves them in place when that folder has a `config.json` or `.env` symlink, even a broken one.
+- Deploy now accepts account API tokens, the ones created under **Manage account > Account API tokens** in the Cloudflare dashboard. Before, it only checked user API tokens and turned account API tokens away as invalid. A token also has to be active now: a disabled or expired token is rejected before deploy starts. Deploy's token setup steps and the deployment guide now mention account API tokens too.
+- Log streaming with `npm run tail` now passes your account ID to Wrangler, so it works with the documented deploy token instead of failing on a missing Memberships Read permission. It also runs the Wrangler version installed in the project instead of letting `npx` download one, and removes its temporary folder each time the stream restarts. A new worker folder whose name has `_` or ends in `-` now gets a valid `worker_name` (for example, `client_b` becomes `client-b`).
+
+### ADDED
+- You can now deploy without a domain of your own. Leave `base_domain` out (or empty in Settings) and the Worker runs on its free `workers.dev` address, where each HTTP context is the first part of the path, such as `https://<worker_name>.<account-subdomain>.workers.dev/<context-id>`. Deploy uses `CLOUDFLARE_ACCOUNT_ID` from the `.env` beside `config.json` (or your shell) when set, otherwise the account your API token reaches, and asks in the interactive menu when it reaches several. It checks only account permissions, confirms the account has a workers.dev subdomain before uploading anything (and stops with a link to register one if not), then prints the Worker URL and each context's full URL. Email contexts still need a base domain, because a `workers.dev` address can't receive email. Workers deployed with a base domain now set `workers_dev = false`, so their `workers.dev` address turns off on the next deploy and contexts answer only on your domain.
+- Worker folders let one machine manage several Workers, each with its own `config.json` and `.env` under `~/.config/ntfy-reverse-proxy/<name>/`. Use the new `worker` commands (`list`, `create`, `rename`, `delete`, `migrate`) to manage them, pick one for any command with `--worker <name>` (or `-w`), or use Switch Worker Folder and Manage Worker Folders in the menu. On first run, the CLI creates a `default` worker folder from the starter config, and `worker migrate` moves config files from older versions into a worker folder, leaving them all in place when that folder already has a `config.json` or `.env`.
+- The documentation site now shows a CookieGate cookie banner, so visitors can review and change which analytics trackers run.
+
 ## 2.6.4 - 2026-12-12
 
 ### UPDATED

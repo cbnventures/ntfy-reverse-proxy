@@ -1,4 +1,5 @@
 import {
+  LIB_REGEX_CONTROL_CHARACTER,
   REGEX_HTML_ENTITY_AMP,
   REGEX_HTML_ENTITY_APOS,
   REGEX_HTML_ENTITY_GT,
@@ -9,10 +10,28 @@ import {
 } from './regex.js';
 
 import type {
+  Lib_Utility_StripControlCharacters_Returns,
+  Lib_Utility_StripControlCharacters_Text,
   Lib_Utility_StripHtml_Html,
   Lib_Utility_StripHtml_Returns,
   Lib_Utility_StripHtml_Text,
 } from '../types/lib/utility.d.ts';
+
+/**
+ * Lib - Utility - Strip Control Characters.
+ *
+ * Removes characters a terminal may act on, such as escape sequences, so text
+ * from an outside service prints as plain text.
+ *
+ * @param {Lib_Utility_StripControlCharacters_Text} text - Text.
+ *
+ * @returns {Lib_Utility_StripControlCharacters_Returns}
+ *
+ * @since 2.7.0
+ */
+function stripControlCharacters(text: Lib_Utility_StripControlCharacters_Text): Lib_Utility_StripControlCharacters_Returns {
+  return Array.from(text).filter((character) => LIB_REGEX_CONTROL_CHARACTER.test(character) === false).join('');
+}
 
 /**
  * Lib - Utility - Strip HTML.
@@ -44,5 +63,6 @@ function stripHtml(html: Lib_Utility_StripHtml_Html): Lib_Utility_StripHtml_Retu
 }
 
 export {
+  stripControlCharacters,
   stripHtml,
 };

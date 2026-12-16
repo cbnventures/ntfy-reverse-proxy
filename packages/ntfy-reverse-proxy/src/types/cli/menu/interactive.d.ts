@@ -12,13 +12,15 @@ import type {
  *
  * @since 2.0.0
  */
+export type Cli_Menu_Interactive_AddContextFlow_Returns = Promise<void>;
+
 export type Cli_Menu_Interactive_AddContextFlow_ConfigPath = string;
 
 export type Cli_Menu_Interactive_AddContextFlow_Servers = Lib_Schema_ServerConfig[];
 
-export type Cli_Menu_Interactive_AddContextFlow_Returns = Promise<void>;
-
 export type Cli_Menu_Interactive_AddContextFlow_AutoId = string;
+
+export type Cli_Menu_Interactive_AddContextFlow_EmailAllowed = boolean;
 
 export type Cli_Menu_Interactive_AddContextFlow_TypeResponse = prompts.Answers<string>;
 
@@ -39,15 +41,11 @@ export type Cli_Menu_Interactive_AddContextFlow_EmailInterpreters = Cli_Menu_Int
 
 export type Cli_Menu_Interactive_AddContextFlow_NameResponse = prompts.Answers<string>;
 
-export type Cli_Menu_Interactive_AddContextFlow_NameValidateValue = string;
-
 export type Cli_Menu_Interactive_AddContextFlow_Name = string | undefined;
 
 export type Cli_Menu_Interactive_AddContextFlow_IdMessage = string;
 
 export type Cli_Menu_Interactive_AddContextFlow_IdResponse = prompts.Answers<string>;
-
-export type Cli_Menu_Interactive_AddContextFlow_IdValidateValue = string;
 
 export type Cli_Menu_Interactive_AddContextFlow_Trimmed = string;
 
@@ -60,8 +58,6 @@ export type Cli_Menu_Interactive_AddContextFlow_InterpreterResponse = prompts.An
 export type Cli_Menu_Interactive_AddContextFlow_Interpreter = string | undefined;
 
 export type Cli_Menu_Interactive_AddContextFlow_TopicResponse = prompts.Answers<string>;
-
-export type Cli_Menu_Interactive_AddContextFlow_TopicValidateValue = string;
 
 export type Cli_Menu_Interactive_AddContextFlow_Topic = string | undefined;
 
@@ -139,14 +135,37 @@ export type Cli_Menu_Interactive_AddContextFlow_AddedContext = Lib_Schema_Contex
 
 export type Cli_Menu_Interactive_AddContextFlow_AddSettings = Lib_Schema_SettingsConfig & {};
 
+export type Cli_Menu_Interactive_AddContextFlow_NameValidateValue = string;
+
+export type Cli_Menu_Interactive_AddContextFlow_IdValidateValue = string;
+
+export type Cli_Menu_Interactive_AddContextFlow_TopicValidateValue = string;
+
+/**
+ * CLI - Menu - Interactive - Ask Prompts.
+ *
+ * @since 2.7.0
+ */
+export type Cli_Menu_Interactive_AskPrompts_Questions = prompts.PromptObject | prompts.PromptObject[];
+
+export type Cli_Menu_Interactive_AskPrompts_Returns = Promise<Record<string, unknown> | undefined>;
+
+export type Cli_Menu_Interactive_AskPrompts_CancelStateCancelled = boolean;
+
+export type Cli_Menu_Interactive_AskPrompts_CancelState = {
+  cancelled: Cli_Menu_Interactive_AskPrompts_CancelStateCancelled;
+};
+
+export type Cli_Menu_Interactive_AskPrompts_Result = Record<string, unknown>;
+
 /**
  * CLI - Menu - Interactive - Context Menu.
  *
  * @since 2.0.0
  */
-export type Cli_Menu_Interactive_ContextMenu_ConfigPath = string;
-
 export type Cli_Menu_Interactive_ContextMenu_Returns = Promise<void>;
+
+export type Cli_Menu_Interactive_ContextMenu_ConfigPath = string;
 
 export type Cli_Menu_Interactive_ContextMenu_InMenu = boolean;
 
@@ -217,8 +236,6 @@ export type Cli_Menu_Interactive_ContextMenu_InterpreterResponse = prompts.Answe
 export type Cli_Menu_Interactive_ContextMenu_Interpreter = string | undefined;
 
 export type Cli_Menu_Interactive_ContextMenu_TopicResponse = prompts.Answers<string>;
-
-export type Cli_Menu_Interactive_ContextMenu_TopicValidateValue = string;
 
 export type Cli_Menu_Interactive_ContextMenu_Topic = string | undefined;
 
@@ -322,24 +339,50 @@ export type Cli_Menu_Interactive_ContextMenu_Confirmed = boolean | undefined;
 
 export type Cli_Menu_Interactive_ContextMenu_RemoveErrorMessage = string;
 
+export type Cli_Menu_Interactive_ContextMenu_TopicValidateValue = string;
+
+/**
+ * CLI - Menu - Interactive - Get Worker Config Choices.
+ *
+ * @since 2.7.0
+ */
+export type Cli_Menu_Interactive_GetWorkerConfigChoices_ConfigDirs = string[];
+
+export type Cli_Menu_Interactive_GetWorkerConfigChoices_CurrentConfigPath = string;
+
+export type Cli_Menu_Interactive_GetWorkerConfigChoices_Returns_Choice_Title = string;
+
+export type Cli_Menu_Interactive_GetWorkerConfigChoices_Returns_Choice_Value = string;
+
+export type Cli_Menu_Interactive_GetWorkerConfigChoices_Returns_Choice = {
+  title: Cli_Menu_Interactive_GetWorkerConfigChoices_Returns_Choice_Title;
+  value: Cli_Menu_Interactive_GetWorkerConfigChoices_Returns_Choice_Value;
+};
+
+export type Cli_Menu_Interactive_GetWorkerConfigChoices_Returns = Cli_Menu_Interactive_GetWorkerConfigChoices_Returns_Choice[];
+
+export type Cli_Menu_Interactive_GetWorkerConfigChoices_ConfigPath = string;
+
+export type Cli_Menu_Interactive_GetWorkerConfigChoices_FolderName = string | undefined;
+
+export type Cli_Menu_Interactive_GetWorkerConfigChoices_Label = string;
+
+export type Cli_Menu_Interactive_GetWorkerConfigChoices_Current = boolean;
+
 /**
  * CLI - Menu - Interactive - Interactive Menu.
  *
  * @since 2.0.0
  */
-export type Cli_Menu_Interactive_InteractiveMenu_ConfigDirs = string[];
-
 export type Cli_Menu_Interactive_InteractiveMenu_Returns = Promise<void>;
+
+export type Cli_Menu_Interactive_InteractiveMenu_ConfigDirs = string[];
 
 export type Cli_Menu_Interactive_InteractiveMenu_Version = string;
 
 export type Cli_Menu_Interactive_InteractiveMenu_Header = string;
 
 export type Cli_Menu_Interactive_InteractiveMenu_ConfigPath = string | undefined;
-
-export type Cli_Menu_Interactive_InteractiveMenu_ConfigDirResponse = prompts.Answers<string>;
-
-export type Cli_Menu_Interactive_InteractiveMenu_DefaultConfigDir = string;
 
 export type Cli_Menu_Interactive_InteractiveMenu_Running = boolean;
 
@@ -349,14 +392,103 @@ export type Cli_Menu_Interactive_InteractiveMenu_Action = string | undefined;
 
 export type Cli_Menu_Interactive_InteractiveMenu_ErrorMessage = string;
 
+export type Cli_Menu_Interactive_InteractiveMenu_SwitchedNextPath = string | undefined;
+
+export type Cli_Menu_Interactive_InteractiveMenu_ManagedNextPath = string | undefined;
+
+/**
+ * CLI - Menu - Interactive - Manage Worker Folders.
+ *
+ * @since 2.7.0
+ */
+export type Cli_Menu_Interactive_ManageWorkerFolders_ActiveConfigPath = string;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_Returns = Promise<string | undefined>;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_LegacyPresent = boolean;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_ActionChoice = Record<string, unknown> | undefined;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_Action = string;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_TargetAnswer = Record<string, unknown> | undefined;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_ResultTargetPath = string;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_ResultMoved = string[];
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_ResultSkipped = string[];
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_ResultTakenEntries = string[];
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_Result = {
+  targetPath: Cli_Menu_Interactive_ManageWorkerFolders_ResultTargetPath;
+  moved: Cli_Menu_Interactive_ManageWorkerFolders_ResultMoved;
+  skipped: Cli_Menu_Interactive_ManageWorkerFolders_ResultSkipped;
+  takenEntries: Cli_Menu_Interactive_ManageWorkerFolders_ResultTakenEntries;
+};
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_MigratedConfig = string;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_Folders = string[];
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_PickFolder = Record<string, unknown> | undefined;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_OldFolderDir = string;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_OldName = string;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_NewNameAnswer = Record<string, unknown> | undefined;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_CandidateDir = string;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_NewName = string;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_NewDir = string;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_RenamedConfig = string;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_DeletePickFolder = Record<string, unknown> | undefined;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_TargetFolderDir = string;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_TargetName = string;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_ConfirmAnswer = Record<string, unknown> | undefined;
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_RemainingConfigs = string[];
+
+export type Cli_Menu_Interactive_ManageWorkerFolders_NextConfigPath = string;
+
+/**
+ * CLI - Menu - Interactive - Pick Or Create Worker Config.
+ *
+ * @since 2.7.0
+ */
+export type Cli_Menu_Interactive_PickOrCreateWorkerConfig_ConfigDirs = string[];
+
+export type Cli_Menu_Interactive_PickOrCreateWorkerConfig_CurrentConfigPath = string;
+
+export type Cli_Menu_Interactive_PickOrCreateWorkerConfig_Returns = Promise<string | undefined>;
+
+export type Cli_Menu_Interactive_PickOrCreateWorkerConfig_Pick = Record<string, unknown> | undefined;
+
+export type Cli_Menu_Interactive_PickOrCreateWorkerConfig_FolderAnswer = Record<string, unknown> | undefined;
+
+export type Cli_Menu_Interactive_PickOrCreateWorkerConfig_CandidateConfig = string;
+
+export type Cli_Menu_Interactive_PickOrCreateWorkerConfig_CreatedName = string;
+
+export type Cli_Menu_Interactive_PickOrCreateWorkerConfig_CreatedPath = string;
+
 /**
  * CLI - Menu - Interactive - Server Menu.
  *
  * @since 2.0.0
  */
-export type Cli_Menu_Interactive_ServerMenu_ConfigPath = string;
-
 export type Cli_Menu_Interactive_ServerMenu_Returns = Promise<void>;
+
+export type Cli_Menu_Interactive_ServerMenu_ConfigPath = string;
 
 export type Cli_Menu_Interactive_ServerMenu_InMenu = boolean;
 
@@ -433,9 +565,9 @@ export type Cli_Menu_Interactive_ServerMenu_RemoveErrorMessage = string;
  *
  * @since 2.0.0
  */
-export type Cli_Menu_Interactive_SettingsFlow_ConfigPath = string;
-
 export type Cli_Menu_Interactive_SettingsFlow_Returns = Promise<void>;
+
+export type Cli_Menu_Interactive_SettingsFlow_ConfigPath = string;
 
 export type Cli_Menu_Interactive_SettingsFlow_CurrentSettings = Lib_Schema_SettingsConfig | undefined;
 
@@ -443,13 +575,15 @@ export type Cli_Menu_Interactive_SettingsFlow_ErrorMessage = string;
 
 export type Cli_Menu_Interactive_SettingsFlow_WorkerNameResponse = prompts.Answers<string>;
 
-export type Cli_Menu_Interactive_SettingsFlow_WorkerNameValidateValue = string;
-
 export type Cli_Menu_Interactive_SettingsFlow_WorkerName = string | undefined;
 
 export type Cli_Menu_Interactive_SettingsFlow_BaseDomainResponse = prompts.Answers<string>;
 
+export type Cli_Menu_Interactive_SettingsFlow_WorkerNameValidateValue = string;
+
 export type Cli_Menu_Interactive_SettingsFlow_BaseDomainValidateValue = string;
+
+export type Cli_Menu_Interactive_SettingsFlow_TrimmedValue = string;
 
 export type Cli_Menu_Interactive_SettingsFlow_BaseDomain = string | undefined;
 

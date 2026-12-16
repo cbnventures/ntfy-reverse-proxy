@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import {
-  copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, unlinkSync, writeFileSync,
+  copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import {
@@ -30,7 +30,10 @@ import type {
   Tests_Cli_Commands_Generate_GenerateCommand_ResolvesTheWorkerImportFromASymlinkedConfigFolder_ImportPath,
   Tests_Cli_Commands_Generate_GenerateCommand_ResolvesTheWorkerImportFromASymlinkedConfigFolder_LinkedDir,
   Tests_Cli_Commands_Generate_GenerateCommand_ResolvesTheWorkerImportFromASymlinkedConfigFolder_RealDir,
+  Tests_Cli_Commands_Generate_GenerateCommand_ServesTheWorkersDevAddressWithoutRoutesWhenNoBaseDomainIsSet_Toml,
   Tests_Cli_Commands_Generate_GenerateCommand_WritesNextToTheConfigFileByDefault_ConfigPath,
+  Tests_Cli_Commands_Generate_GenerateCommand_WritesTheBundledConfigReadableOnlyByItsOwner_BundleConfigPath,
+  Tests_Cli_Commands_Generate_GenerateCommand_WritesTheBundledConfigReadableOnlyByItsOwner_BundleDir,
   Tests_Cli_Commands_Generate_GenerateCommand_WritesTheConfigAndAnEntryThatImportsTheWorker_BundledConfig,
   Tests_Cli_Commands_Generate_GenerateCommand_WritesTheConfigAndAnEntryThatImportsTheWorker_BundleDir,
   Tests_Cli_Commands_Generate_GenerateCommand_WritesTheConfigAndAnEntryThatImportsTheWorker_Entry,
@@ -165,6 +168,30 @@ describe('generate command', () => {
     return;
   });
 
+  it('writes the bundled config readable only by its owner', () => {
+    const bundleDir: Tests_Cli_Commands_Generate_GenerateCommand_WritesTheBundledConfigReadableOnlyByItsOwner_BundleDir = join(testOutputDir, '.wrangler', 'ntfy-reverse-proxy');
+    const bundleConfigPath: Tests_Cli_Commands_Generate_GenerateCommand_WritesTheBundledConfigReadableOnlyByItsOwner_BundleConfigPath = join(bundleDir, 'config.json');
+
+    mkdirSync(bundleDir, { recursive: true });
+
+    writeFileSync(bundleConfigPath, '{}', { mode: parseInt('644', 8) });
+
+    generateWranglerToml(testConfigPath, testOutputPath);
+
+    expect(readFileSync(bundleConfigPath, 'utf-8')).toContain('"tk_abc"');
+
+    if (process.platform !== 'win32') {
+      expect(statSync(bundleConfigPath)['mode'].toString(8).slice(-3)).toBe('600');
+    }
+
+    expect(readdirSync(bundleDir).sort()).toEqual([
+      'config.json',
+      'worker.js',
+    ]);
+
+    return;
+  });
+
   it('writes next to the config file by default', () => {
     const configPath: Tests_Cli_Commands_Generate_GenerateCommand_WritesNextToTheConfigFileByDefault_ConfigPath = join(testOutputDir, 'config.json');
 
@@ -212,6 +239,8 @@ describe('generate command', () => {
     expect(toml).toContain('abc123.ntfy.example.com');
 
     expect(toml).toContain('custom_domain = true');
+
+    expect(toml).toContain('workers_dev = false');
 
     return;
   });
@@ -274,6 +303,43 @@ describe('generate command', () => {
     const toml: Tests_Cli_Commands_Generate_GenerateCommand_OmitsEmailRoutingSectionWhenNoEmailContextsExist_Toml = readFileSync(testOutputPath, 'utf-8');
 
     expect(toml).not.toContain('Email Routing');
+
+    return;
+  });
+
+  it('serves the workers.dev address without routes when no base domain is set', () => {
+    writeFileSync(testConfigPath, JSON.stringify({
+      settings: {
+        worker_name: 'test-worker',
+        show_response_output: false,
+      },
+      servers: [{
+        name: 'alpha',
+        server: 'https://ntfy.example.com',
+        token: 'tk_abc',
+      }],
+      contexts: [{
+        id: 'xyz789',
+        name: 'http-only',
+        type: 'http',
+        interpreter: 'plain-text',
+        topic: 'test',
+        mode: 'send-once',
+        show_visitor_info: false,
+        primary_server: 'alpha',
+        servers: ['alpha'],
+      }],
+    }));
+
+    generateWranglerToml(testConfigPath, testOutputPath);
+
+    const toml: Tests_Cli_Commands_Generate_GenerateCommand_ServesTheWorkersDevAddressWithoutRoutesWhenNoBaseDomainIsSet_Toml = readFileSync(testOutputPath, 'utf-8');
+
+    expect(toml).toContain('workers_dev = true');
+
+    expect(toml).not.toContain('routes');
+
+    expect(toml).not.toContain('custom_domain');
 
     return;
   });

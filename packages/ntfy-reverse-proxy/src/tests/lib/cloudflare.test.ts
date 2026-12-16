@@ -27,6 +27,28 @@ import type {
   Tests_Lib_Cloudflare_CloudflareResponse_Result,
   Tests_Lib_Cloudflare_CloudflareResponse_Returns,
   Tests_Lib_Cloudflare_CloudflareResponse_Success,
+  Tests_Lib_Cloudflare_TokenVerify_AcceptsAnAccountTokenWhenTheUserEndpointRejectsIt_CalledUrls,
+  Tests_Lib_Cloudflare_TokenVerify_AcceptsAnAccountTokenWhenTheUserEndpointRejectsIt_Url,
+  Tests_Lib_Cloudflare_TokenVerify_AcceptsAnAccountTokenWhenTheUserEndpointRejectsIt_Verified,
+  Tests_Lib_Cloudflare_TokenVerify_AcceptsAnActiveUserTokenWithoutCheckingAccounts_CalledUrls,
+  Tests_Lib_Cloudflare_TokenVerify_AcceptsAnActiveUserTokenWithoutCheckingAccounts_Inactive,
+  Tests_Lib_Cloudflare_TokenVerify_AcceptsAnActiveUserTokenWithoutCheckingAccounts_Verified,
+  Tests_Lib_Cloudflare_TokenVerify_RejectsATokenThatNoVerifyEndpointAccepts_CalledUrls,
+  Tests_Lib_Cloudflare_TokenVerify_RejectsATokenThatNoVerifyEndpointAccepts_ListFailed,
+  Tests_Lib_Cloudflare_TokenVerify_RejectsATokenThatNoVerifyEndpointAccepts_Url,
+  Tests_Lib_Cloudflare_TokenVerify_RejectsATokenThatNoVerifyEndpointAccepts_Verified,
+  Tests_Lib_Cloudflare_WorkersDev_ChecksOnlyAccountPermissionsWithoutAZone_FetchSpy,
+  Tests_Lib_Cloudflare_WorkersDev_ChecksOnlyAccountPermissionsWithoutAZone_Missing,
+  Tests_Lib_Cloudflare_WorkersDev_FindsNoWorkersDevSubdomainWhenNoneIsRegistered_Empty,
+  Tests_Lib_Cloudflare_WorkersDev_FindsNoWorkersDevSubdomainWhenNoneIsRegistered_NotFound,
+  Tests_Lib_Cloudflare_WorkersDev_FindsNoWorkersDevSubdomainWhenNoneIsRegistered_Unregistered,
+  Tests_Lib_Cloudflare_WorkersDev_ListsTheAccountsTheTokenCanReach_Accounts,
+  Tests_Lib_Cloudflare_WorkersDev_ListsTheAccountsTheTokenCanReach_FetchSpy,
+  Tests_Lib_Cloudflare_WorkersDev_ReadsTheAccountWorkersDevSubdomain_FetchSpy,
+  Tests_Lib_Cloudflare_WorkersDev_ReadsTheAccountWorkersDevSubdomain_Subdomain,
+  Tests_Lib_Cloudflare_WorkersDev_RejectsAWorkersDevSubdomainThatIsNotADnsLabel_BadError,
+  Tests_Lib_Cloudflare_WorkersDev_StopsListingAccountsAfter100Pages_FetchSpy,
+  Tests_Lib_Cloudflare_WorkersDev_StopsListingAccountsAfter100Pages_PagedError,
 } from '../../types/tests/lib/cloudflare.test.d.ts';
 
 afterEach(() => {
@@ -299,6 +321,291 @@ describe('client', () => {
     });
 
     expect(String(fetchSpy.mock.calls[1]![0])).toBe('https://api.cloudflare.com/client/v4/zones/zone-id/email/routing/rules?page=2&per_page=50');
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - Lib - Cloudflare - Workers Dev.
+ *
+ * @since 2.7.0
+ */
+describe('workersDev', () => {
+  it('lists the accounts the token can reach', async () => {
+    const fetchSpy: Tests_Lib_Cloudflare_WorkersDev_ListsTheAccountsTheTokenCanReach_FetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(JSON.stringify({
+      success: true,
+      errors: [],
+      result: [{
+        id: 'account-a',
+        name: 'Team A',
+      }],
+      result_info: {
+        page: 1,
+        total_pages: 2,
+      },
+    }))).mockResolvedValueOnce(new Response(JSON.stringify({
+      success: true,
+      errors: [],
+      result: [{
+        id: 'account-b',
+        name: 'Team B',
+      }],
+      result_info: {
+        page: 2,
+        total_pages: 2,
+      },
+    })));
+
+    const accounts: Tests_Lib_Cloudflare_WorkersDev_ListsTheAccountsTheTokenCanReach_Accounts = await CloudflareClient.listAccounts('token');
+
+    expect(accounts).toEqual([
+      {
+        id: 'account-a',
+        name: 'Team A',
+      },
+      {
+        id: 'account-b',
+        name: 'Team B',
+      },
+    ]);
+
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+
+    expect(fetchSpy).toHaveBeenCalledWith('https://api.cloudflare.com/client/v4/accounts?page=1&per_page=50', expect.objectContaining({ method: 'GET' }));
+
+    expect(fetchSpy).toHaveBeenCalledWith('https://api.cloudflare.com/client/v4/accounts?page=2&per_page=50', expect.objectContaining({ method: 'GET' }));
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(cloudflareResponse(null, false));
+
+    await expect(CloudflareClient.listAccounts('token')).rejects.toThrow('Failed to list Cloudflare accounts: 10000: Authentication error');
+
+    return;
+  });
+
+  it('reads the account workers.dev subdomain', async () => {
+    const fetchSpy: Tests_Lib_Cloudflare_WorkersDev_ReadsTheAccountWorkersDevSubdomain_FetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(cloudflareResponse({ subdomain: 'team' }));
+
+    const subdomain: Tests_Lib_Cloudflare_WorkersDev_ReadsTheAccountWorkersDevSubdomain_Subdomain = await CloudflareClient.getWorkersSubdomain('token', 'account-a');
+
+    expect(subdomain).toBe('team');
+
+    expect(fetchSpy).toHaveBeenCalledWith('https://api.cloudflare.com/client/v4/accounts/account-a/workers/subdomain', expect.objectContaining({ method: 'GET' }));
+
+    return;
+  });
+
+  it('finds no workers.dev subdomain when none is registered', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(JSON.stringify({
+      success: false,
+      errors: [{
+        code: 10007,
+        message: 'This account doesn\'t have a workers.dev subdomain.',
+      }],
+      result: null,
+    }), { status: 404 })).mockResolvedValueOnce(new Response(JSON.stringify({
+      success: false,
+      errors: [{
+        code: 10007,
+        message: 'workers.dev subdomain not found',
+      }],
+      result: null,
+    }), { status: 400 })).mockResolvedValueOnce(cloudflareResponse({ subdomain: '' })).mockResolvedValueOnce(cloudflareResponse(null, false));
+
+    const unregistered: Tests_Lib_Cloudflare_WorkersDev_FindsNoWorkersDevSubdomainWhenNoneIsRegistered_Unregistered = await CloudflareClient.getWorkersSubdomain('token', 'account-a');
+    const notFound: Tests_Lib_Cloudflare_WorkersDev_FindsNoWorkersDevSubdomainWhenNoneIsRegistered_NotFound = await CloudflareClient.getWorkersSubdomain('token', 'account-a');
+    const empty: Tests_Lib_Cloudflare_WorkersDev_FindsNoWorkersDevSubdomainWhenNoneIsRegistered_Empty = await CloudflareClient.getWorkersSubdomain('token', 'account-a');
+
+    expect(unregistered).toBeUndefined();
+
+    expect(notFound).toBeUndefined();
+
+    expect(empty).toBeUndefined();
+
+    await expect(CloudflareClient.getWorkersSubdomain('token', 'account-a')).rejects.toThrow('Failed to read the workers.dev subdomain: 10000: Authentication error');
+
+    return;
+  });
+
+  it('checks only account permissions without a zone', async () => {
+    const fetchSpy: Tests_Lib_Cloudflare_WorkersDev_ChecksOnlyAccountPermissionsWithoutAZone_FetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => cloudflareResponse(null, false));
+
+    const missing: Tests_Lib_Cloudflare_WorkersDev_ChecksOnlyAccountPermissionsWithoutAZone_Missing = await CloudflareClient.findMissingPermissions('token', undefined, 'account-id', false);
+
+    expect(missing).toEqual([
+      'Account > Workers Scripts > Edit',
+      'Account > Workers KV Storage > Edit',
+    ]);
+
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+
+    expect(fetchSpy.mock.calls.some((call) => String(call[0]).includes('/zones/'))).toBe(false);
+
+    return;
+  });
+
+  it('stops listing accounts after 100 pages', async () => {
+    const fetchSpy: Tests_Lib_Cloudflare_WorkersDev_StopsListingAccountsAfter100Pages_FetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify({
+      success: true,
+      errors: [],
+      result: [{
+        id: 'account-a',
+        name: 'Team A',
+      }],
+      result_info: { total_pages: 500 },
+    })));
+    const pagedError: Tests_Lib_Cloudflare_WorkersDev_StopsListingAccountsAfter100Pages_PagedError = CloudflareClient.listAccounts('token');
+
+    await expect(pagedError).rejects.toThrow('Stopped listing Cloudflare accounts after 100 pages because the list did not end.');
+
+    expect(fetchSpy).toHaveBeenCalledTimes(100);
+
+    return;
+  });
+
+  it('rejects a workers.dev subdomain that is not a dns label', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(cloudflareResponse({ subdomain: 'bad sub/domain' }));
+
+    const badError: Tests_Lib_Cloudflare_WorkersDev_RejectsAWorkersDevSubdomainThatIsNotADnsLabel_BadError = CloudflareClient.getWorkersSubdomain('token', 'account-a');
+
+    await expect(badError).rejects.toThrow('Cloudflare returned a workers.dev subdomain that could not be read.');
+
+    return;
+  });
+
+  return;
+});
+
+/**
+ * Tests - Lib - Cloudflare - Token Verify.
+ *
+ * @since 2.7.0
+ */
+describe('tokenVerify', () => {
+  it('accepts an active user token without checking accounts', async () => {
+    const calledUrls: Tests_Lib_Cloudflare_TokenVerify_AcceptsAnActiveUserTokenWithoutCheckingAccounts_CalledUrls = [];
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      calledUrls.push(String(input));
+
+      return cloudflareResponse({
+        id: 'token-id',
+        status: 'active',
+      });
+    });
+
+    const verified: Tests_Lib_Cloudflare_TokenVerify_AcceptsAnActiveUserTokenWithoutCheckingAccounts_Verified = await CloudflareClient.verifyToken('token');
+
+    expect(verified).toBe(true);
+
+    expect(calledUrls).toEqual(['https://api.cloudflare.com/client/v4/user/tokens/verify']);
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      if (String(input).endsWith('/user/tokens/verify') === true) {
+        return cloudflareResponse({
+          id: 'token-id',
+          status: 'disabled',
+        });
+      }
+
+      return cloudflareResponse([]);
+    });
+
+    const inactive: Tests_Lib_Cloudflare_TokenVerify_AcceptsAnActiveUserTokenWithoutCheckingAccounts_Inactive = await CloudflareClient.verifyToken('token');
+
+    expect(inactive).toBe(false);
+
+    return;
+  });
+
+  it('accepts an account token when the user endpoint rejects it', async () => {
+    const calledUrls: Tests_Lib_Cloudflare_TokenVerify_AcceptsAnAccountTokenWhenTheUserEndpointRejectsIt_CalledUrls = [];
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url: Tests_Lib_Cloudflare_TokenVerify_AcceptsAnAccountTokenWhenTheUserEndpointRejectsIt_Url = String(input);
+
+      calledUrls.push(url);
+
+      if (url.endsWith('/user/tokens/verify') === true) {
+        return new Response(JSON.stringify({
+          success: false,
+          errors: [{
+            code: 1000,
+            message: 'Invalid API Token',
+          }],
+          result: null,
+        }), { status: 401 });
+      }
+
+      if (url.includes('/accounts?') === true) {
+        return cloudflareResponse([
+          {
+            id: 'account-a',
+            name: 'Team A',
+          },
+          {
+            id: 'account-b',
+            name: 'Team B',
+          },
+        ]);
+      }
+
+      if (url.endsWith('/accounts/account-b/tokens/verify') === true) {
+        return cloudflareResponse({
+          id: 'token-id',
+          status: 'active',
+        });
+      }
+
+      return cloudflareResponse(null, false);
+    });
+
+    const verified: Tests_Lib_Cloudflare_TokenVerify_AcceptsAnAccountTokenWhenTheUserEndpointRejectsIt_Verified = await CloudflareClient.verifyToken('token');
+
+    expect(verified).toBe(true);
+
+    expect(calledUrls).toContain('https://api.cloudflare.com/client/v4/accounts/account-a/tokens/verify');
+
+    expect(calledUrls).toContain('https://api.cloudflare.com/client/v4/accounts/account-b/tokens/verify');
+
+    return;
+  });
+
+  it('rejects a token that no verify endpoint accepts', async () => {
+    const calledUrls: Tests_Lib_Cloudflare_TokenVerify_RejectsATokenThatNoVerifyEndpointAccepts_CalledUrls = [];
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url: Tests_Lib_Cloudflare_TokenVerify_RejectsATokenThatNoVerifyEndpointAccepts_Url = String(input);
+
+      calledUrls.push(url);
+
+      if (url.includes('/accounts?') === true) {
+        return cloudflareResponse([{
+          id: 'account-a',
+          name: 'Team A',
+        }]);
+      }
+
+      return cloudflareResponse(null, false);
+    });
+
+    const verified: Tests_Lib_Cloudflare_TokenVerify_RejectsATokenThatNoVerifyEndpointAccepts_Verified = await CloudflareClient.verifyToken('token');
+
+    expect(verified).toBe(false);
+
+    expect(calledUrls).toEqual([
+      'https://api.cloudflare.com/client/v4/user/tokens/verify',
+      'https://api.cloudflare.com/client/v4/accounts?page=1&per_page=50',
+      'https://api.cloudflare.com/client/v4/accounts/account-a/tokens/verify',
+    ]);
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => cloudflareResponse(null, false));
+
+    const listFailed: Tests_Lib_Cloudflare_TokenVerify_RejectsATokenThatNoVerifyEndpointAccepts_ListFailed = await CloudflareClient.verifyToken('token');
+
+    expect(listFailed).toBe(false);
 
     return;
   });

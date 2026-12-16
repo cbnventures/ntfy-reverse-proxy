@@ -33,12 +33,19 @@ From the repository root, `npm run dev` also starts the documentation site. To s
 
 ## Config File Resolution
 
-The dev script looks for `config.json` in this order and uses the first one it finds:
+The dev script picks `config.json` the same way the CLI does:
 
-1. Project root.
-2. XDG config directory (`~/.config/ntfy-reverse-proxy/config.json` on Linux/macOS).
+1. `--config <path>` (or `-c`), when passed.
+2. `--worker <name>` (or `-w`), the worker folder `~/.config/ntfy-reverse-proxy/<name>/`, when passed.
+3. Otherwise the first one found in the current directory, the project root, the shared folder `~/.config/ntfy-reverse-proxy/`, and then each worker folder by name. When it finds more than one, it says which one it uses.
 
-If neither location has a `config.json`, the script stops with an error. Copy `config.sample.json` to `config.json` in the project root, configure it, and run the script again.
+To pass a flag, run the worker script on its own:
+
+```bash
+npm run dev:worker --workspace ntfy-reverse-proxy -- --worker production
+```
+
+If no `config.json` is found, the script stops with an error. Run `npx ntfy-reverse-proxy worker create <name>`, or copy `config.sample.json` to `config.json` in the project root, configure it, and run the script again.
 
 ## Wrangler.toml Generation
 
@@ -48,7 +55,7 @@ The local `wrangler.toml` has no <Terminology title="Remembers Statuspage incide
 
 ## Local Testing
 
-Deployed requests pick their <Terminology title="One alert source: its address, interpreter, and topic" to="/docs/reference/terminology#how-it-works">context</Terminology> by hostname: the first label is matched against <Terminology title="One alert source: its address, interpreter, and topic" to="/docs/reference/terminology#how-it-works">context</Terminology> IDs. Locally, `wrangler dev` serves every request as `localhost`, so a local request names its <Terminology title="One alert source: its address, interpreter, and topic" to="/docs/reference/terminology#how-it-works">context</Terminology> in the `X-NRP-Context` header instead.
+Deployed requests pick their <Terminology title="One alert source: its address, interpreter, and topic" to="/docs/reference/terminology#how-it-works">context</Terminology> by hostname on a custom domain, where the first label is matched against <Terminology title="One alert source: its address, interpreter, and topic" to="/docs/reference/terminology#how-it-works">context</Terminology> IDs, or by the first path segment on workers.dev. Locally, `wrangler dev` serves every request as `localhost`, so a local request names its <Terminology title="One alert source: its address, interpreter, and topic" to="/docs/reference/terminology#how-it-works">context</Terminology> in the `X-NRP-Context` header instead.
 
 HTTPS enforcement is skipped for `localhost`, so plain HTTP works:
 
@@ -59,9 +66,9 @@ curl -X POST http://localhost:8787 \
   -d "Test notification from local dev"
 ```
 
-The header is only read for requests to `localhost`. Deployed requests ignore it and are always routed by hostname.
+The header is only read for requests to `localhost`. Deployed requests ignore it and are routed by hostname on a custom domain, or by the first path segment on workers.dev. Without a base domain, a local request can also name its context with the path, such as `http://localhost:8787/mycontext`.
 
 ## Environment Variables
 
-- `CLOUDFLARE_API_TOKEN` — Not required for local development.
-- `.env` — Not needed either, because the <Terminology title="The proxy itself, running on your Cloudflare account" to="/docs/reference/terminology#how-it-works">worker</Terminology> takes its settings from the bundled `config.json`, not from environment variables.
+- `CLOUDFLARE_API_TOKEN` — Not required for local development. When the `.env` next to the chosen `config.json` has it, the dev script passes it to `wrangler dev`; a `.env` anywhere else is never used.
+- `.env` — Not needed either, because the <Terminology title="The proxy itself, running on your Cloudflare account" to="/docs/reference/terminology#how-it-works">worker</Terminology> takes its settings from the bundled `config.json`, not from environment variables. The dev script also stops `wrangler dev` from passing that `.env` to the local worker, so your Cloudflare API token never reaches it; a `.dev.vars` file still works.

@@ -69,14 +69,45 @@ const LIB_REGEX_NON_ALPHANUMERIC = /[^a-zA-Z0-9]/;
 const LIB_REGEX_NON_ALPHANUMERIC_ID = /[^a-zA-Z0-9._-]/;
 
 /**
- * Lib - Regex - Surrounding Quotes.
+ * Lib - Regex - Env Line.
  *
- * Matches a leading or trailing single or double quote character.
- * Used by the env token loader to strip wrapper quotes from values.
+ * Matches one KEY=value line of a .env file, the same pattern Nova's
+ * Bootstrap.loadEnv uses, so "export KEY=value" lines never match.
  *
- * @since 2.0.0
+ * @since 2.7.0
  */
-const LIB_REGEX_SURROUNDING_QUOTES = /^["']|["']$/;
+const LIB_REGEX_ENV_LINE = /^([A-Z_][A-Z0-9_]*)=([\s\S]*)$/;
+
+/**
+ * Lib - Regex - Line Break.
+ *
+ * Matches a CRLF or LF line break so .env files saved on Windows split
+ * into the same lines as on macOS and Linux.
+ *
+ * @since 2.7.0
+ */
+const LIB_REGEX_LINE_BREAK = /\r?\n/;
+
+/**
+ * Lib - Regex - Config Temp File.
+ *
+ * Matches the temporary file name writeConfigFile uses before renaming it over
+ * config.json, ".config.json.<12 hex>.tmp", plus the older ".config.<12 hex>.tmp",
+ * so only its own leftovers are ever swept.
+ *
+ * @since 2.7.0
+ */
+const LIB_REGEX_CONFIG_TEMP_FILE = /^\.config(?:\.json)?\.[0-9a-f]{12}\.tmp$/;
+
+/**
+ * Lib - Regex - Env Temp File.
+ *
+ * Matches the temporary file name writeEnvValue uses before renaming it
+ * over .env, so only its own leftovers are ever swept.
+ *
+ * @since 2.7.0
+ */
+const LIB_REGEX_ENV_TEMP_FILE = /^\.env\.[0-9a-f]{12}\.tmp$/;
 
 /**
  * Lib - Regex - Non Lowercase Alphanumeric.
@@ -169,6 +200,36 @@ const LIB_REGEX_WORKER_NAME = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/;
  * @since 2.1.0
  */
 const LIB_REGEX_BASE_DOMAIN = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
+
+/**
+ * Lib - Regex - Cloudflare Account ID.
+ *
+ * Matches a Cloudflare account ID, 32 hexadecimal characters, so a configured
+ * CLOUDFLARE_ACCOUNT_ID is checked before deploy uses it.
+ *
+ * @since 2.7.0
+ */
+const LIB_REGEX_CLOUDFLARE_ACCOUNT_ID = /^[0-9a-fA-F]{32}$/;
+
+/**
+ * Lib - Regex - Control Character.
+ *
+ * Matches one C0 control, DEL, or C1 control character, which a terminal may act
+ * on when printed, so account names from Cloudflare are cleaned before display.
+ *
+ * @since 2.7.0
+ */
+const LIB_REGEX_CONTROL_CHARACTER = /[\u0000-\u001f\u007f-\u009f]/;
+
+/**
+ * Lib - Regex - DNS Label.
+ *
+ * Matches one DNS label (1 to 63 letters, digits, or inner hyphens), so the
+ * workers.dev subdomain is checked before it goes into a URL.
+ *
+ * @since 2.7.0
+ */
+const LIB_REGEX_DNS_LABEL = /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$/;
 
 /**
  * Lib - Regex - Trailing Base64 Padding.
@@ -333,9 +394,16 @@ const LIB_REGEX_REFERENCED = /referenced/;
 export {
   LIB_REGEX_AMPERSAND,
   LIB_REGEX_BASE_DOMAIN,
+  LIB_REGEX_CLOUDFLARE_ACCOUNT_ID,
+  LIB_REGEX_CONFIG_TEMP_FILE,
+  LIB_REGEX_CONTROL_CHARACTER,
+  LIB_REGEX_DNS_LABEL,
   LIB_REGEX_DOUBLE_QUOTE,
+  LIB_REGEX_ENV_LINE,
+  LIB_REGEX_ENV_TEMP_FILE,
   LIB_REGEX_GREATER_THAN,
   LIB_REGEX_LESS_THAN,
+  LIB_REGEX_LINE_BREAK,
   LIB_REGEX_NON_ALPHANUMERIC,
   LIB_REGEX_NON_ALPHANUMERIC_ID,
   LIB_REGEX_NON_LOWERCASE_ALPHANUMERIC,
@@ -343,7 +411,6 @@ export {
   LIB_REGEX_SECRET_PATH,
   LIB_REGEX_SINGLE_QUOTE,
   LIB_REGEX_STATUSPAGE_LEADING_WWW,
-  LIB_REGEX_SURROUNDING_QUOTES,
   LIB_REGEX_UNIFI_ALERT_LINE,
   LIB_REGEX_UNIFI_DEVICE_NAME_LINE,
   LIB_REGEX_UNIFI_DEVICE_URL_LINE,

@@ -82,11 +82,27 @@ export type Tests_Cli_Commands_Generate_GenerateCommand_ResolvesTheWorkerImportF
 export type Tests_Cli_Commands_Generate_GenerateCommand_ResolvesTheWorkerImportFromASymlinkedConfigFolder_ImportPath = string;
 
 /**
+ * Tests - CLI - Commands - Generate - Generate Command - Serves The Workers Dev Address Without Routes When No Base Domain Is Set.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Cli_Commands_Generate_GenerateCommand_ServesTheWorkersDevAddressWithoutRoutesWhenNoBaseDomainIsSet_Toml = string;
+
+/**
  * Tests - CLI - Commands - Generate - Generate Command - Writes Next To The Config File By Default.
  *
  * @since 2.3.0
  */
 export type Tests_Cli_Commands_Generate_GenerateCommand_WritesNextToTheConfigFileByDefault_ConfigPath = string;
+
+/**
+ * Tests - CLI - Commands - Generate - Generate Command - Writes The Bundled Config Readable Only By Its Owner.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Cli_Commands_Generate_GenerateCommand_WritesTheBundledConfigReadableOnlyByItsOwner_BundleDir = string;
+
+export type Tests_Cli_Commands_Generate_GenerateCommand_WritesTheBundledConfigReadableOnlyByItsOwner_BundleConfigPath = string;
 
 /**
  * Tests - CLI - Commands - Generate - Generate Command - Writes The Config And An Entry That Imports The Worker.

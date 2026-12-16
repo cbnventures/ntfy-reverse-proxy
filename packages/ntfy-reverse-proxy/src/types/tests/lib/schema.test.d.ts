@@ -1,3 +1,5 @@
+import type { ZodError } from 'zod';
+
 /**
  * Tests - Lib - Schema.
  *
@@ -401,3 +403,24 @@ export type Tests_Lib_Schema_ConfigSchema_ValidatesUnifiInterpreter_ResultSucces
 export type Tests_Lib_Schema_ConfigSchema_ValidatesUnifiInterpreter_Result = {
   success: Tests_Lib_Schema_ConfigSchema_ValidatesUnifiInterpreter_ResultSuccess;
 };
+
+/**
+ * Tests - Lib - Schema - Workers Dev Mode - Accepts Http Contexts Without A Base Domain.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Lib_Schema_WorkersDevMode_AcceptsHttpContextsWithoutABaseDomain_Results = boolean[];
+
+/**
+ * Tests - Lib - Schema - Workers Dev Mode - Rejects Email Contexts Without A Base Domain.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Lib_Schema_WorkersDevMode_RejectsEmailContextsWithoutABaseDomain_Error = ZodError | undefined;
+
+/**
+ * Tests - Lib - Schema - Workers Dev Mode - Still Rejects A Malformed Base Domain.
+ *
+ * @since 2.7.0
+ */
+export type Tests_Lib_Schema_WorkersDevMode_StillRejectsAMalformedBaseDomain_Error = ZodError | undefined;
