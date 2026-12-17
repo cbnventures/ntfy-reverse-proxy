@@ -1,5 +1,11 @@
 # ntfy-reverse-proxy
 
+## 2.7.1 - 2026-12-17
+
+### UPDATED
+- Stop tracking the generated worker-configuration.d.ts in git; checks and builds regenerate it
+- Nova and Docusaurus preset to 0.66.0, adding automatic embedded privacy policy pass-through support for CookieGate v2.0.0+ on the documentation site.
+
 ## 2.7.0 - 2026-12-16
 
 ### UPDATED
