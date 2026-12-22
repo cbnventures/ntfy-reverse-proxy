@@ -1,6 +1,6 @@
 {
   "name": "ntfy-reverse-proxy",
-  "version": "2.7.1",
+  "version": "2.7.2",
   "description": "Route webhooks and emails to ntfy through Cloudflare Workers, with automatic server failover",
   "keywords": [
     "ntfy",
@@ -64,7 +64,6 @@
     "check:types-worker": "nova utility type-check --project tsconfig.worker.json",
     "check:types-config": "nova utility type-check --project tsconfig.config.json",
     "check:types-tests": "nova utility type-check --project tsconfig.tests.json",
-    "check:test": "vitest run",
     "check:coverage": "vitest run --coverage",
     "build": "nova utility run-scripts --sequential --node-env production \"build:*\"",
     "build:generate-types": "node ../../scripts/generate-wrangler-types.mjs",
@@ -84,7 +83,7 @@
     "node": "^22 || ^24 || ^26"
   },
   "dependencies": {
-    "@cbnventures/nova": "0.66.0",
+    "@cbnventures/nova": "0.70.0",
     "chalk": "6.0.0",
     "commander": "15.0.0",
     "prompts": "2.4.2",

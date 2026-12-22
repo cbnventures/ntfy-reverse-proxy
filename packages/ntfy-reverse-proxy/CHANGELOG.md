@@ -1,5 +1,11 @@
 # ntfy-reverse-proxy
 
+## 2.7.2 - 2026-12-22
+
+### UPDATED
+- Nova and Docusaurus Preset Nova to 0.70.0. The documentation site now serves its fonts itself instead of loading them from Google, and checks run the test suite once with coverage.
+- The documentation site's cookie banner now links to a Website Privacy Addendum that explains what the site collects and which optional tags need consent.
+
 ## 2.7.1 - 2026-12-17
 
 ### UPDATED
