@@ -1,5 +1,10 @@
 # ntfy-reverse-proxy
 
+## 2.7.3 - 2026-12-25
+
+### UPDATED
+- Nova and Docusaurus Preset Nova to 0.70.1.
+
 ## 2.7.2 - 2026-12-22
 
 ### UPDATED
