@@ -19,8 +19,8 @@ describe('CookieGate', () => {
           endpoint: 'https://crumbs.cbnventures.io',
           bannerId: 'ntfy-reverse-proxy',
           privacyPolicy: {
-            path: 'src/pages/website-privacy.mdx',
-            title: 'Website Privacy Addendum',
+            path: 'src/pages/privacy.mdx',
+            title: 'Privacy Policy Addendum',
           },
         },
         analytics: {

@@ -1,0 +1,91 @@
+---
+title: Privacy Policy
+description: Review how Reverse Proxy for ntfy handles data on your Cloudflare infrastructure, and how the documentation website at nrp.cbnventures.io uses cookies, analytics, and the cookie window.
+keywords:
+  - ntfy-reverse-proxy
+  - privacy policy
+  - cookies
+  - analytics
+tags:
+  - legal
+  - privacy
+---
+
+# Reverse Proxy for ntfy: Privacy Policy Addendum
+
+**Effective Date:** December 25, 2026
+
+This Privacy Policy Addendum ("Addendum") supplements the CBN Ventures LLC Privacy Policy available at [cbnventures.io/privacy](https://www.cbnventures.io/privacy/) (the "General Policy"). It covers both **Reverse Proxy for ntfy** (the "Software") and its documentation website at `https://nrp.cbnventures.io/` (the "Site"), which CBN Ventures LLC operates.
+
+Where this Addendum is silent, the General Policy applies. If this Addendum conflicts with the General Policy on a matter specific to Reverse Proxy for ntfy or the Site, this Addendum controls.
+
+## Part A: The Software (Reverse Proxy for ntfy)
+
+### 1. Software Overview and Data Not Collected
+
+Reverse Proxy for ntfy is self-hosted software that you deploy to your own Cloudflare account. CBN Ventures LLC does not receive, proxy, log, inspect, or have access to any webhooks, emails, notifications, payloads, IP addresses, or upstream or ntfy tokens processed by your deployment. The Software includes no CBN Ventures LLC user accounts, telemetry, analytics, crash-reporting SDKs, or phone-home beacons.
+
+CBN Ventures LLC does not sell, share, rent, or use Software data for targeted advertising or to train large language models or other AI models.
+
+### 2. Software Data Storage, Permissions, and Third-Party Services
+
+- **Data processed on your infrastructure:** Depending on how you configure your deployment, your Worker processes incoming webhook payloads, email messages, headers, routing rules, or storage bindings (such as Cloudflare KV, D1, or Email Routing) strictly within your own Cloudflare account and forwards translated notifications only to the ntfy servers or destinations you configure. Cloudflare's handling of your account infrastructure is governed by your agreement with Cloudflare and the [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/).
+- **Retention and deletion:** You control all data retention, logging, token rotation, and deletion directly inside your Cloudflare account and downstream ntfy servers.
+
+## Part B: The Documentation Website (`nrp.cbnventures.io`)
+
+### 3. What the Site Does Not Collect
+
+The Site is separate from the Software. The Site has no user accounts, sign-up forms, comment boxes, or payment pages. The search box runs in your browser against a search index downloaded with the Site, so your searches are not sent to a search server.
+
+### 4. Hosting and Cookie Window (Always Active)
+
+- **Hosting:** The Site is served by Cloudflare Pages. Like any web host, Cloudflare receives your IP address and basic request details (such as browser type and the page requested) to deliver the Site and protect it from abuse, under the [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/).
+- **Cookie window:** The cookie window is served from `crumbs.cbnventures.io`, a CookieGate service CBN Ventures LLC runs on Cloudflare. It uses your connection's approximate location (country, and region where known) to decide which defaults apply, and shows that location to you. If you use a VPN, it sees the VPN's location.
+
+### 5. Optional Analytics and Advertising Tags on the Site
+
+The cookie window controls three optional tags on the Site. They load only when they are on.
+
+| Tag                | Provider              | What It Does                                                                    | Browser Storage                                         |
+|--------------------|-----------------------|---------------------------------------------------------------------------------|---------------------------------------------------------|
+| Google Analytics 4 | Google LLC            | Counts page views and traffic sources                                           | `_ga`, `_ga_*` cookies                                  |
+| Microsoft Clarity  | Microsoft Corporation | Records clicks, scrolling, and mouse movement as heatmaps and session recordings | `_clck`, `_clsk` cookies, plus cookies on Microsoft domains |
+| Meta Pixel         | Meta Platforms, Inc.  | Measures visits from Meta ads and helps show relevant ads on Facebook and Instagram | `_fbp` cookie, plus cookies on Meta domains             |
+
+When a tag is on, the provider receives the page address, referrer, device and browser details, and your IP address, and may set or read its own cookies.
+
+- **Google Analytics:** See [How Google uses information from sites or apps that use its services](https://policies.google.com/technologies/partner-sites). You can also install the [Google Analytics Opt-out Browser Add-on](https://tools.google.com/dlpage/gaoptout).
+- **Microsoft Clarity:** We partner with Microsoft Clarity and Microsoft Advertising to capture how you use and interact with the Site through behavioral metrics, heatmaps, and session replay, to improve and market our products and services. Website usage data is captured using first-party and third-party cookies and other tracking technologies to determine the popularity of products and services and online activity. We also use this information for site optimization, fraud and security purposes, and advertising. For more information about how Microsoft collects and uses your data, see the [Microsoft Privacy Statement](https://www.microsoft.com/privacy/privacystatement). Session recordings can show the text on the pages you view. What you type into fields, such as the search box, is hidden and not recorded.
+- **Meta Pixel:** Meta may connect this information with a Facebook or Instagram account you hold, under the [Meta Privacy Policy](https://www.facebook.com/privacy/policy/). You can manage ad settings in your [Meta ad preferences](https://www.facebook.com/adpreferences/). Under some U.S. state laws, using Meta Pixel for ads may count as "sharing" personal information for targeted or cross-context behavioral advertising. Under Connecticut and Rhode Island law, it may also count as a "sale" (an exchange for other valuable consideration, not only money); to opt out, see Section 8. CBN Ventures LLC does not sell personal information for money.
+
+### 6. Your Site Choices, Regional Defaults, and Consent Records
+
+- **Opt-in regions:** If you visit from the European Union (including its outermost regions), Iceland, Liechtenstein, Norway, the United Kingdom (including Guernsey, Jersey, the Isle of Man, and Gibraltar), Switzerland, Quebec, California, or Pennsylvania, all three tags start off and do not load until you turn them on. Visitors from the European Union, Iceland, Liechtenstein, Norway, and the United Kingdom (including the areas listed above) also see a Reject all button on the first screen.
+- **Everywhere else:** In all other locations, including when your location cannot be determined, all three tags start on from the first page you view, unless you visit from Connecticut and your browser sends a Global Privacy Control signal (see Section 7). You can turn any of them off at any time with **Customize** in the cookie window or **Your Privacy Choices** at the bottom of every page, then save.
+- **How long your choice lasts:** Your choice is stored in your browser for 180 days. Turning a tag off stops it for future page views; cookies a provider already set stay until they expire or you clear them in your browser.
+- **Consent records:** When you save a choice, when the cookie window records the default for your region, or when it applies your browser's Global Privacy Control signal while you have no saved choice, CookieGate stores a random browser ID in your browser's local storage and keeps a record for up to 3 years to show which choice was made: your choices, when and how they were made, the policy version, and your country or region. The record does not include your IP address, email address, browser details, or the pages you visited.
+
+### 7. Global Privacy Control and Do Not Track
+
+If you visit the Site from Connecticut while your browser sends a Global Privacy Control (GPC) signal, the Site treats it as a request to opt out: all three tags are off and their switches are locked, even if you turned them on before. If your browser stops sending the signal, any choice you saved earlier applies again; if you had none, the tags stay off until you turn them on. Elsewhere, the Site does not currently change its defaults automatically when your browser sends a GPC signal. The Site does not respond to Do Not Track (DNT) signals. To turn off the optional tags, use Customize or Your Privacy Choices. The General Policy's Global Privacy Control section explains when CBN Ventures LLC honors GPC.
+
+### 8. Connecticut and Rhode Island Residents
+
+Under Connecticut and Rhode Island law, sending Site data to Meta through Meta Pixel, and to Microsoft through Microsoft Clarity for the advertising described in Section 5, may be processing for targeted advertising and a "sale" of personal information (an exchange for other valuable consideration, not only money). The personal information involved is the page address, referrer, device and browser details, your IP address, and cookie IDs, and the third parties are Meta Platforms, Inc. and Microsoft Corporation. To opt out, turn the tags off with Customize or Your Privacy Choices and save, or, if you visit from Connecticut, send a Global Privacy Control signal (Section 7). If you live in Connecticut, the General Policy's Connecticut Residents section explains your other rights and how to appeal.
+
+## Part C: General Disclosures
+
+### 9. Children's Privacy
+
+Reverse Proxy for ntfy and the Site are not directed to children under 13, and CBN Ventures LLC does not knowingly collect personal information from children under 13 (COPPA) or from minors under 18 (New York Child Data Protection Act). If you believe a minor has provided personal information to CBN Ventures LLC, email [privacy@cbnventures.io](mailto:privacy@cbnventures.io) and we will promptly delete it.
+
+### 10. Security and Data Breach Notification
+
+CBN Ventures LLC maintains reasonable safeguards appropriate to the architecture of Reverse Proxy for ntfy and the Site, consistent with the New York SHIELD Act (N.Y. General Business Law Section 899-bb). In the unlikely event of a security incident affecting private information of New York residents held by CBN Ventures LLC, we will provide notification in accordance with N.Y. General Business Law Section 899-aa (within 30 days of discovery, as described in the General Policy).
+
+### 11. Changes and Contact
+
+CBN Ventures LLC may update this Addendum when Reverse Proxy for ntfy's data practices, the Site's tags or settings, or legal obligations change. Material changes will be reflected by an updated effective date at the top of this page, and the cookie window may ask again when the policy version changes.
+
+For privacy questions, rights requests, or appeals, email [privacy@cbnventures.io](mailto:privacy@cbnventures.io) or use the contact details in the General Policy.

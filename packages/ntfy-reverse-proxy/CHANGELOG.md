@@ -1,5 +1,11 @@
 # ntfy-reverse-proxy
 
+## 2.7.4 - 2026-12-26
+
+### UPDATED
+- Nova and Docusaurus Preset Nova to 0.70.2.
+- The documentation site now publishes unified Terms of Use (/terms/) and Privacy Policy (/privacy/) addendum pages, links to them from the footer and cookie banner, and redirects /website-privacy/ to /privacy/.
+
 ## 2.7.3 - 2026-12-25
 
 ### UPDATED

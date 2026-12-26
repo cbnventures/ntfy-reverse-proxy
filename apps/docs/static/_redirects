@@ -1,0 +1,3 @@
+# Legacy website privacy route.
+/website-privacy /privacy/ 301
+/website-privacy/ /privacy/ 301

@@ -233,8 +233,8 @@ const config: DocusaurusNovaConfig = {
         endpoint: 'https://crumbs.cbnventures.io',
         bannerId: 'ntfy-reverse-proxy',
         privacyPolicy: {
-          path: 'src/pages/website-privacy.mdx',
-          title: 'Website Privacy Addendum',
+          path: 'src/pages/privacy.mdx',
+          title: 'Privacy Policy Addendum',
         },
       },
 
@@ -515,11 +515,11 @@ const config: DocusaurusNovaConfig = {
         legal: [
           {
             label: 'Terms of Use',
-            href: 'https://www.cbnventures.io/terms/',
+            href: '/terms/',
           },
           {
             label: 'Privacy Policy',
-            href: 'https://www.cbnventures.io/privacy/',
+            href: '/privacy/',
           },
         ],
       },
