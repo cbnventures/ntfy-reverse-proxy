@@ -57,6 +57,12 @@ export type Worker_Pipeline_Send_OptionsFilename = string | undefined;
 
 export type Worker_Pipeline_Send_OptionsAttachmentTitle = string | undefined;
 
+export type Worker_Pipeline_Send_OptionsAttachmentPriority = number | undefined;
+
+export type Worker_Pipeline_Send_OptionsAttachmentTags = string[] | undefined;
+
+export type Worker_Pipeline_Send_OptionsAttachmentMessage = string | undefined;
+
 export type Worker_Pipeline_Send_OptionsDeliveryId = string | undefined;
 
 export type Worker_Pipeline_Send_OptionsCompletedStages = Record<string, string[]> | undefined;
@@ -82,6 +88,9 @@ export type Worker_Pipeline_Send_Options = {
   attachment?: Worker_Pipeline_Send_OptionsAttachment;
   filename?: Worker_Pipeline_Send_OptionsFilename;
   attachmentTitle?: Worker_Pipeline_Send_OptionsAttachmentTitle;
+  attachmentPriority?: Worker_Pipeline_Send_OptionsAttachmentPriority;
+  attachmentTags?: Worker_Pipeline_Send_OptionsAttachmentTags;
+  attachmentMessage?: Worker_Pipeline_Send_OptionsAttachmentMessage;
   deliveryId?: Worker_Pipeline_Send_OptionsDeliveryId;
   completedStages?: Worker_Pipeline_Send_OptionsCompletedStages;
   onStageSuccess?: Worker_Pipeline_Send_OptionsOnStageSuccess;
@@ -106,6 +115,12 @@ export type Worker_Pipeline_Send_Attachment = Worker_Pipeline_Send_OptionsAttach
 export type Worker_Pipeline_Send_Filename = Worker_Pipeline_Send_OptionsFilename;
 
 export type Worker_Pipeline_Send_AttachmentTitle = Worker_Pipeline_Send_OptionsAttachmentTitle;
+
+export type Worker_Pipeline_Send_AttachmentPriority = Worker_Pipeline_Send_OptionsAttachmentPriority;
+
+export type Worker_Pipeline_Send_AttachmentTags = Worker_Pipeline_Send_OptionsAttachmentTags;
+
+export type Worker_Pipeline_Send_AttachmentMessage = Worker_Pipeline_Send_OptionsAttachmentMessage;
 
 export type Worker_Pipeline_Send_DeliveryId = Worker_Pipeline_Send_OptionsDeliveryId;
 
@@ -170,6 +185,12 @@ export type Worker_Pipeline_Send_SendToServer_Attachment = ArrayBuffer | undefin
 export type Worker_Pipeline_Send_SendToServer_Filename = string | undefined;
 
 export type Worker_Pipeline_Send_SendToServer_AttachmentTitle = string | undefined;
+
+export type Worker_Pipeline_Send_SendToServer_AttachmentPriority = number | undefined;
+
+export type Worker_Pipeline_Send_SendToServer_AttachmentTags = string[] | undefined;
+
+export type Worker_Pipeline_Send_SendToServer_AttachmentMessage = string | undefined;
 
 export type Worker_Pipeline_Send_SendToServer_DeliveryId = string | undefined;
 

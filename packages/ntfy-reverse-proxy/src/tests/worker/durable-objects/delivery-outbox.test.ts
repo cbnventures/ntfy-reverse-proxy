@@ -32,6 +32,9 @@ import type {
   Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsARowWhoseConfiguredServerIsMissing_Outbox,
   Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsARowWhoseConfiguredServerIsMissing_Result,
   Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsARowWhoseConfiguredServerIsMissing_Rows,
+  Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_PreservesAttachmentMetadataAcrossAlarmRetries_Attachment,
+  Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_PreservesAttachmentMetadataAcrossAlarmRetries_MockFetch,
+  Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_PreservesAttachmentMetadataAcrossAlarmRetries_Outbox,
   Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_PreservesAttemptStateAcrossANewDurableObjectInstance_AttemptRows,
   Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_PreservesAttemptStateAcrossANewDurableObjectInstance_FirstOutbox,
   Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_PreservesAttemptStateAcrossANewDurableObjectInstance_MockFetch,
@@ -897,6 +900,60 @@ describe('DeliveryOutbox', () => {
     const rows: Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsAnInvalidQueuedPayload_Rows = storageRunner.query('SELECT delivery_id FROM notifications');
 
     expect(rows).toHaveLength(0);
+
+    storageRunner.close();
+
+    return;
+  });
+
+  /**
+   * Tests - Worker - Durable Objects - Delivery Outbox.
+   *
+   * @since 2.8.0
+   */
+  it('preserves attachment metadata across alarm retries', async () => {
+    const storageRunner: Tests_Worker_DurableObjects_DeliveryOutbox_StorageRunner = createStorageRunner();
+    const outbox: Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_PreservesAttachmentMetadataAcrossAlarmRetries_Outbox = createDeliveryOutbox(storageRunner);
+    const mockFetch: Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_PreservesAttachmentMetadataAcrossAlarmRetries_MockFetch = vi.fn()
+      .mockResolvedValueOnce(new Response('unavailable', { status: 503 }))
+      .mockResolvedValueOnce(new Response('ok', { status: 200 }));
+
+    vi.stubGlobal('fetch', mockFetch);
+
+    const attachment: Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_PreservesAttachmentMetadataAcrossAlarmRetries_Attachment = new TextEncoder().encode('{"ok":true}').buffer as ArrayBuffer;
+
+    await outbox.enqueue({
+      ...createOptions('unused'),
+      messages: [],
+      attachment,
+      filename: 'report.json',
+      attachmentTitle: 'Diagnostic Report',
+      attachmentPriority: 4,
+      attachmentTags: [
+        'warning',
+        'report',
+      ],
+      attachmentMessage: 'See attached report.',
+    });
+
+    storageRunner.consumeAlarm();
+
+    await outbox.alarm();
+
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+
+    expect(mockFetch).toHaveBeenNthCalledWith(2, 'https://ntfy.example.com/alerts', expect.objectContaining({
+      method: 'PUT',
+      headers: expect.objectContaining({
+        'X-Title': 'Diagnostic Report',
+        'X-Priority': '4',
+        'X-Tags': 'warning,report',
+        'X-Message': 'See attached report.',
+        'X-Filename': 'report.json',
+      }),
+    }));
+
+    expect(storageRunner.query('SELECT delivery_id FROM notifications')).toHaveLength(0);
 
     storageRunner.close();
 

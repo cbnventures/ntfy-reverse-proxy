@@ -3,6 +3,9 @@ import { Runner as NtfyClient } from '../ntfy-client.js';
 
 import type {
   Worker_Pipeline_Send_Attachment,
+  Worker_Pipeline_Send_AttachmentMessage,
+  Worker_Pipeline_Send_AttachmentPriority,
+  Worker_Pipeline_Send_AttachmentTags,
   Worker_Pipeline_Send_AttachmentTitle,
   Worker_Pipeline_Send_CompletedStages,
   Worker_Pipeline_Send_DeliveryId,
@@ -32,9 +35,12 @@ import type {
   Worker_Pipeline_Send_Send_RenumberedMessages,
   Worker_Pipeline_Send_SendToServer_Attachment,
   Worker_Pipeline_Send_SendToServer_AttachmentErrorMessage,
+  Worker_Pipeline_Send_SendToServer_AttachmentMessage,
+  Worker_Pipeline_Send_SendToServer_AttachmentPriority,
   Worker_Pipeline_Send_SendToServer_AttachmentResponse,
   Worker_Pipeline_Send_SendToServer_AttachmentStageCompleted,
   Worker_Pipeline_Send_SendToServer_AttachmentStageKey,
+  Worker_Pipeline_Send_SendToServer_AttachmentTags,
   Worker_Pipeline_Send_SendToServer_AttachmentTitle,
   Worker_Pipeline_Send_SendToServer_CompletedStages,
   Worker_Pipeline_Send_SendToServer_DeliveryId,
@@ -88,6 +94,9 @@ async function sendToServer(
   attachment?: Worker_Pipeline_Send_SendToServer_Attachment,
   filename?: Worker_Pipeline_Send_SendToServer_Filename,
   attachmentTitle?: Worker_Pipeline_Send_SendToServer_AttachmentTitle,
+  attachmentPriority?: Worker_Pipeline_Send_SendToServer_AttachmentPriority,
+  attachmentTags?: Worker_Pipeline_Send_SendToServer_AttachmentTags,
+  attachmentMessage?: Worker_Pipeline_Send_SendToServer_AttachmentMessage,
   deliveryId?: Worker_Pipeline_Send_SendToServer_DeliveryId,
   completedStages?: Worker_Pipeline_Send_SendToServer_CompletedStages,
   onStageSuccess?: Worker_Pipeline_Send_SendToServer_OnStageSuccess,
@@ -172,6 +181,9 @@ async function sendToServer(
     try {
       const attachmentResponse: Worker_Pipeline_Send_SendToServer_AttachmentResponse = await NtfyClient.upload(server, topic, attachment, {
         ...((attachmentTitle !== undefined) ? { title: attachmentTitle } : {}),
+        ...((attachmentPriority !== undefined) ? { priority: attachmentPriority } : {}),
+        ...((attachmentTags !== undefined) ? { tags: attachmentTags } : {}),
+        ...((attachmentMessage !== undefined) ? { message: attachmentMessage } : {}),
         ...((deliveryId !== undefined) ? { sequenceId: `${deliveryId}-attachment` } : {}),
         ...((visitorIp !== undefined) ? { forwardedFor: visitorIp } : {}),
         ...((filename !== undefined) ? { filename } : {}),
@@ -239,12 +251,15 @@ async function send(options: Worker_Pipeline_Send_Options): Worker_Pipeline_Send
   const attachment: Worker_Pipeline_Send_Attachment = options['attachment'];
   const filename: Worker_Pipeline_Send_Filename = options['filename'];
   const attachmentTitle: Worker_Pipeline_Send_AttachmentTitle = options['attachmentTitle'];
+  const attachmentPriority: Worker_Pipeline_Send_AttachmentPriority = options['attachmentPriority'];
+  const attachmentTags: Worker_Pipeline_Send_AttachmentTags = options['attachmentTags'];
+  const attachmentMessage: Worker_Pipeline_Send_AttachmentMessage = options['attachmentMessage'];
   const deliveryId: Worker_Pipeline_Send_DeliveryId = options['deliveryId'];
   const completedStages: Worker_Pipeline_Send_CompletedStages = options['completedStages'];
   const onStageSuccess: Worker_Pipeline_Send_OnStageSuccess = options['onStageSuccess'];
 
   if (mode === 'send-all') {
-    const results: Worker_Pipeline_Send_Results = await Promise.all(servers.map((server) => sendToServer(server, messages, topic, visitorIp, attachment, filename, attachmentTitle, deliveryId, completedStages, onStageSuccess)));
+    const results: Worker_Pipeline_Send_Results = await Promise.all(servers.map((server) => sendToServer(server, messages, topic, visitorIp, attachment, filename, attachmentTitle, attachmentPriority, attachmentTags, attachmentMessage, deliveryId, completedStages, onStageSuccess)));
 
     return {
       results,
@@ -317,7 +332,7 @@ async function send(options: Worker_Pipeline_Send_Options): Worker_Pipeline_Send
       }
     }
 
-    const serverResult: Worker_Pipeline_Send_ServerResult = await sendToServer(server, messagesToSend, topic, visitorIp, attachment, filename, attachmentTitle, deliveryId, completedStages, onStageSuccess);
+    const serverResult: Worker_Pipeline_Send_ServerResult = await sendToServer(server, messagesToSend, topic, visitorIp, attachment, filename, attachmentTitle, attachmentPriority, attachmentTags, attachmentMessage, deliveryId, completedStages, onStageSuccess);
 
     fallbackResults.push(serverResult);
 

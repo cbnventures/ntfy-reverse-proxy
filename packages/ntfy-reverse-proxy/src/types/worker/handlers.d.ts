@@ -82,6 +82,10 @@ export type Worker_Handlers_HandleEmail_InterpretErrorAttachmentJson = string;
 
 export type Worker_Handlers_HandleEmail_InterpretErrorAttachmentBuffer = ArrayBuffer;
 
+export type Worker_Handlers_HandleEmail_IsAttachmentOnly = boolean;
+
+export type Worker_Handlers_HandleEmail_FormatNotification = Worker_Pipeline_Interpret_Result['notification'];
+
 export type Worker_Handlers_HandleEmail_Formatted = Worker_Pipeline_Format_Result & {};
 
 export type Worker_Handlers_HandleEmail_Messages = Array<Worker_Pipeline_Split_MessagePart>;
@@ -194,6 +198,10 @@ export type Worker_Handlers_HandleRequest_InterpretErrorAttachmentJson = string;
 export type Worker_Handlers_HandleRequest_InterpretErrorAttachmentBuffer = ArrayBuffer;
 
 export type Worker_Handlers_HandleRequest_VisitorIpHeader = string | null;
+
+export type Worker_Handlers_HandleRequest_IsAttachmentOnly = boolean;
+
+export type Worker_Handlers_HandleRequest_FormatNotification = Worker_Pipeline_Interpret_Result['notification'];
 
 export type Worker_Handlers_HandleRequest_Formatted = Worker_Pipeline_Format_Result & {};
 

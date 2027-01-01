@@ -9,6 +9,9 @@ import type {
   Tests_Worker_NtfyClient_Client_PublishesWithTheTokenSequenceAndForwardedAddress_Delivery,
   Tests_Worker_NtfyClient_Client_PublishesWithTheTokenSequenceAndForwardedAddress_FetchSpy,
   Tests_Worker_NtfyClient_Client_ReadsMessagesQueuedWithNtfyHeaders_Message,
+  Tests_Worker_NtfyClient_Client_UploadsAttachmentsWithPriorityTagsAndMessage_Attachment,
+  Tests_Worker_NtfyClient_Client_UploadsAttachmentsWithPriorityTagsAndMessage_Delivery,
+  Tests_Worker_NtfyClient_Client_UploadsAttachmentsWithPriorityTagsAndMessage_FetchSpy,
   Tests_Worker_NtfyClient_Client_UploadsAttachmentsWithTheirTitleAndFileName_Attachment,
   Tests_Worker_NtfyClient_Client_UploadsAttachmentsWithTheirTitleAndFileName_Delivery,
   Tests_Worker_NtfyClient_Client_UploadsAttachmentsWithTheirTitleAndFileName_FetchSpy,
@@ -120,6 +123,62 @@ describe('client', () => {
         'Authorization': 'Bearer tk_look_alike_token',
         'X-Title': 'Authentication Error',
         'X-Filename': 'error-debug.json',
+      },
+      body: attachment,
+    });
+
+    return;
+  });
+
+  it('uploads attachments with priority tags and message', async () => {
+    const fetchSpy: Tests_Worker_NtfyClient_Client_UploadsAttachmentsWithPriorityTagsAndMessage_FetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('ok', { status: 200 }));
+    const attachment: Tests_Worker_NtfyClient_Client_UploadsAttachmentsWithPriorityTagsAndMessage_Attachment = new TextEncoder().encode('{"ok":true}').buffer as ArrayBuffer;
+
+    const delivery: Tests_Worker_NtfyClient_Client_UploadsAttachmentsWithPriorityTagsAndMessage_Delivery = await NtfyClient.upload(server, 'alerts', attachment, {
+      title: 'Diagnostic Report',
+      priority: 4,
+      tags: [
+        'warning',
+        'report',
+      ],
+      message: 'See attached diagnostic JSON.',
+      filename: 'report.json',
+      sequenceId: 'delivery-1-attachment',
+      forwardedFor: '203.0.113.10',
+    });
+
+    expect(delivery).toEqual({
+      ok: true,
+      status: 200,
+    });
+
+    expect(fetchSpy).toHaveBeenCalledWith('https://ntfy.example.com/alerts', {
+      method: 'PUT',
+      headers: {
+        'Authorization': 'Bearer tk_look_alike_token',
+        'X-Title': 'Diagnostic Report',
+        'X-Priority': '4',
+        'X-Tags': 'warning,report',
+        'X-Message': 'See attached diagnostic JSON.',
+        'X-Filename': 'report.json',
+        'X-Sequence-ID': 'delivery-1-attachment',
+        'X-Forwarded-For': '203.0.113.10',
+      },
+      body: attachment,
+    });
+
+    await NtfyClient.upload(server, 'alerts', attachment, {
+      title: 'Empty Tags',
+      tags: [],
+      filename: 'empty-tags.json',
+    });
+
+    expect(fetchSpy).toHaveBeenNthCalledWith(2, 'https://ntfy.example.com/alerts', {
+      method: 'PUT',
+      headers: {
+        'Authorization': 'Bearer tk_look_alike_token',
+        'X-Title': 'Empty Tags',
+        'X-Filename': 'empty-tags.json',
       },
       body: attachment,
     });

@@ -175,6 +175,17 @@ export type Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsAR
 export type Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsARowWhoseConfiguredServerIsMissing_Rows = Array<Record<string, SqlStorageValue>>;
 
 /**
+ * Tests - Worker - Durable Objects - Delivery Outbox - Delivery Outbox - Preserves Attachment Metadata Across Alarm Retries.
+ *
+ * @since 2.8.0
+ */
+export type Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_PreservesAttachmentMetadataAcrossAlarmRetries_Outbox = DeliveryOutbox & {};
+
+export type Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_PreservesAttachmentMetadataAcrossAlarmRetries_MockFetch = ReturnType<typeof vi['fn']>;
+
+export type Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_PreservesAttachmentMetadataAcrossAlarmRetries_Attachment = ArrayBuffer;
+
+/**
  * Tests - Worker - Durable Objects - Delivery Outbox - Delivery Outbox - Preserves Attempt State Across A New Durable Object Instance.
  *
  * @since 2.4.0

@@ -25,4 +25,22 @@ export type Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_Decoder = TextDecod
 
 export type Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_DecodedBody = string;
 
+export type Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_Validated_Body = string | undefined;
+
+export type Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_Validated_Attachment = string | undefined;
+
+export type Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_Validated_AttachmentMessage = string | undefined;
+
+export type Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_Validated = Omit<Worker_Pipeline_Interpret_Result['notification'], 'body'> & {
+  body?: Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_Validated_Body;
+  attachment?: Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_Validated_Attachment;
+  attachment_message?: Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_Validated_AttachmentMessage;
+};
+
 export type Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_Notification = Worker_Pipeline_Interpret_Result['notification'];
+
+export type Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_Encoder = TextEncoder;
+
+export type Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_AttachmentBytes = Uint8Array;
+
+export type Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_Attachment = ArrayBuffer;

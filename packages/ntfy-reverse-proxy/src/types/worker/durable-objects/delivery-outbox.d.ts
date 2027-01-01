@@ -131,6 +131,12 @@ export type Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_PayloadFilename 
 
 export type Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_PayloadAttachmentTitle = string | undefined;
 
+export type Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_PayloadAttachmentPriority = number | undefined;
+
+export type Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_PayloadAttachmentTags = string[] | undefined;
+
+export type Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_PayloadAttachmentMessage = string | undefined;
+
 export type Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_PayloadAttachmentHeaders = Worker_NtfyClient_Runner_ReadStoredTitle_AttachmentHeaders;
 
 export type Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_PayloadHasAttachment = boolean;
@@ -144,6 +150,9 @@ export type Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_Payload = {
   visitorIp?: Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_PayloadVisitorIp;
   filename?: Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_PayloadFilename;
   attachmentTitle?: Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_PayloadAttachmentTitle;
+  attachmentPriority?: Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_PayloadAttachmentPriority;
+  attachmentTags?: Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_PayloadAttachmentTags;
+  attachmentMessage?: Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_PayloadAttachmentMessage;
   attachmentHeaders?: Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_PayloadAttachmentHeaders;
   hasAttachment: Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_PayloadHasAttachment;
 };
@@ -296,6 +305,12 @@ export type Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_PayloadFilename 
 
 export type Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_PayloadAttachmentTitle = string | undefined;
 
+export type Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_PayloadAttachmentPriority = number | undefined;
+
+export type Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_PayloadAttachmentTags = string[] | undefined;
+
+export type Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_PayloadAttachmentMessage = string | undefined;
+
 export type Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_PayloadHasAttachment = boolean;
 
 export type Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_Payload = {
@@ -307,6 +322,9 @@ export type Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_Payload = {
   visitorIp?: Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_PayloadVisitorIp;
   filename?: Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_PayloadFilename;
   attachmentTitle?: Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_PayloadAttachmentTitle;
+  attachmentPriority?: Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_PayloadAttachmentPriority;
+  attachmentTags?: Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_PayloadAttachmentTags;
+  attachmentMessage?: Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_PayloadAttachmentMessage;
   hasAttachment: Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_PayloadHasAttachment;
 };
 

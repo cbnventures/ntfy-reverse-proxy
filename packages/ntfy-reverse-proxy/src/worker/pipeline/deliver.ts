@@ -38,6 +38,9 @@ async function deliver(contextId: Worker_Pipeline_Deliver_ContextId, outbox: Wor
     ...((options['attachment'] !== undefined) ? { attachment: options['attachment'] } : {}),
     ...((options['filename'] !== undefined) ? { filename: options['filename'] } : {}),
     ...((options['attachmentTitle'] !== undefined) ? { attachmentTitle: options['attachmentTitle'] } : {}),
+    ...((options['attachmentPriority'] !== undefined) ? { attachmentPriority: options['attachmentPriority'] } : {}),
+    ...((options['attachmentTags'] !== undefined) ? { attachmentTags: options['attachmentTags'] } : {}),
+    ...((options['attachmentMessage'] !== undefined) ? { attachmentMessage: options['attachmentMessage'] } : {}),
   };
 
   return stub.enqueue(enqueueInput);

@@ -84,6 +84,12 @@ export type Worker_NtfyClient_Runner_Upload_Attachment = ArrayBuffer;
 
 export type Worker_NtfyClient_Runner_Upload_OptionsTitle = string | undefined;
 
+export type Worker_NtfyClient_Runner_Upload_OptionsPriority = number | undefined;
+
+export type Worker_NtfyClient_Runner_Upload_OptionsTags = string[] | undefined;
+
+export type Worker_NtfyClient_Runner_Upload_OptionsMessage = string | undefined;
+
 export type Worker_NtfyClient_Runner_Upload_OptionsFilename = string | undefined;
 
 export type Worker_NtfyClient_Runner_Upload_OptionsSequenceId = string | undefined;
@@ -92,6 +98,9 @@ export type Worker_NtfyClient_Runner_Upload_OptionsForwardedFor = string | undef
 
 export type Worker_NtfyClient_Runner_Upload_Options = {
   title?: Worker_NtfyClient_Runner_Upload_OptionsTitle;
+  priority?: Worker_NtfyClient_Runner_Upload_OptionsPriority;
+  tags?: Worker_NtfyClient_Runner_Upload_OptionsTags;
+  message?: Worker_NtfyClient_Runner_Upload_OptionsMessage;
   filename?: Worker_NtfyClient_Runner_Upload_OptionsFilename;
   sequenceId?: Worker_NtfyClient_Runner_Upload_OptionsSequenceId;
   forwardedFor?: Worker_NtfyClient_Runner_Upload_OptionsForwardedFor;

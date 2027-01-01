@@ -47,6 +47,12 @@ export type Worker_Pipeline_Deliver_EnqueueOptionsFilename = Worker_Pipeline_Sen
 
 export type Worker_Pipeline_Deliver_EnqueueOptionsAttachmentTitle = Worker_Pipeline_Send_Options['attachmentTitle'];
 
+export type Worker_Pipeline_Deliver_EnqueueOptionsAttachmentPriority = Worker_Pipeline_Send_Options['attachmentPriority'];
+
+export type Worker_Pipeline_Deliver_EnqueueOptionsAttachmentTags = Worker_Pipeline_Send_Options['attachmentTags'];
+
+export type Worker_Pipeline_Deliver_EnqueueOptionsAttachmentMessage = Worker_Pipeline_Send_Options['attachmentMessage'];
+
 export type Worker_Pipeline_Deliver_EnqueueOptions = {
   messages: Worker_Pipeline_Deliver_EnqueueOptionsMessages;
   serverNames: Worker_Pipeline_Deliver_EnqueueOptionsServerNames;
@@ -60,6 +66,9 @@ export type Worker_Pipeline_Deliver_EnqueueOptions = {
   attachment?: Worker_Pipeline_Deliver_EnqueueOptionsAttachment;
   filename?: Worker_Pipeline_Deliver_EnqueueOptionsFilename;
   attachmentTitle?: Worker_Pipeline_Deliver_EnqueueOptionsAttachmentTitle;
+  attachmentPriority?: Worker_Pipeline_Deliver_EnqueueOptionsAttachmentPriority;
+  attachmentTags?: Worker_Pipeline_Deliver_EnqueueOptionsAttachmentTags;
+  attachmentMessage?: Worker_Pipeline_Deliver_EnqueueOptionsAttachmentMessage;
 };
 
 export type Worker_Pipeline_Deliver_ResultDeliveryId = string;

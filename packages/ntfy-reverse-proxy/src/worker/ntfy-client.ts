@@ -203,6 +203,18 @@ export class Runner {
       Reflect.set(headers, 'X-Title', options['title']);
     }
 
+    if (options['priority'] !== undefined) {
+      Reflect.set(headers, 'X-Priority', String(options['priority']));
+    }
+
+    if (options['tags'] !== undefined && options['tags'].length > 0) {
+      Reflect.set(headers, 'X-Tags', options['tags'].join(','));
+    }
+
+    if (options['message'] !== undefined) {
+      Reflect.set(headers, 'X-Message', options['message']);
+    }
+
     if (options['sequenceId'] !== undefined) {
       Reflect.set(headers, 'X-Sequence-ID', options['sequenceId']);
     }

@@ -1,4 +1,39 @@
 /**
+ * Tests - Worker - Interpreters - Ntfy JSON - Ntfy JSON Interpreter - Encodes Inline Attachment And Optional Message.
+ *
+ * @since 2.8.0
+ */
+export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_EncodesInlineAttachmentAndOptionalMessage_Result_Notification_Title = string | undefined;
+
+export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_EncodesInlineAttachmentAndOptionalMessage_Result_Notification_Body = string;
+
+export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_EncodesInlineAttachmentAndOptionalMessage_Result_Notification_Priority = 1 | 2 | 3 | 4 | 5 | undefined;
+
+export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_EncodesInlineAttachmentAndOptionalMessage_Result_Notification_Tags = string[] | undefined;
+
+export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_EncodesInlineAttachmentAndOptionalMessage_Result_Notification_Filename = string | undefined;
+
+export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_EncodesInlineAttachmentAndOptionalMessage_Result_Notification = {
+  title?: Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_EncodesInlineAttachmentAndOptionalMessage_Result_Notification_Title;
+  body: Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_EncodesInlineAttachmentAndOptionalMessage_Result_Notification_Body;
+  priority?: Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_EncodesInlineAttachmentAndOptionalMessage_Result_Notification_Priority;
+  tags?: Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_EncodesInlineAttachmentAndOptionalMessage_Result_Notification_Tags;
+  filename?: Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_EncodesInlineAttachmentAndOptionalMessage_Result_Notification_Filename;
+};
+
+export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_EncodesInlineAttachmentAndOptionalMessage_Result_Attachment = ArrayBuffer | undefined;
+
+export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_EncodesInlineAttachmentAndOptionalMessage_Result_AttachmentMessage = string | undefined;
+
+export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_EncodesInlineAttachmentAndOptionalMessage_Result = {
+  notification: Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_EncodesInlineAttachmentAndOptionalMessage_Result_Notification;
+  attachment?: Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_EncodesInlineAttachmentAndOptionalMessage_Result_Attachment;
+  attachmentMessage?: Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_EncodesInlineAttachmentAndOptionalMessage_Result_AttachmentMessage;
+};
+
+export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_EncodesInlineAttachmentAndOptionalMessage_Decoded = string;
+
+/**
  * Tests - Worker - Interpreters - Ntfy JSON - Ntfy JSON Interpreter - Handles String Input By Parsing JSON.
  *
  * @since 2.0.0
@@ -31,6 +66,27 @@ export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_IgnoresUnknow
 export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_IgnoresUnknownFields_RecordCast = Record<string, unknown>;
 
 export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_IgnoresUnknownFields_UnknownField = unknown;
+
+/**
+ * Tests - Worker - Interpreters - Ntfy JSON - Ntfy JSON Interpreter - Keeps Non Empty Body With Inline Attachment.
+ *
+ * @since 2.8.0
+ */
+export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_KeepsNonEmptyBodyWithInlineAttachment_Result_Notification_Body = string;
+
+export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_KeepsNonEmptyBodyWithInlineAttachment_Result_Notification_Filename = string | undefined;
+
+export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_KeepsNonEmptyBodyWithInlineAttachment_Result_Notification = {
+  body: Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_KeepsNonEmptyBodyWithInlineAttachment_Result_Notification_Body;
+  filename?: Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_KeepsNonEmptyBodyWithInlineAttachment_Result_Notification_Filename;
+};
+
+export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_KeepsNonEmptyBodyWithInlineAttachment_Result_Attachment = ArrayBuffer | undefined;
+
+export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_KeepsNonEmptyBodyWithInlineAttachment_Result = {
+  notification: Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_KeepsNonEmptyBodyWithInlineAttachment_Result_Notification;
+  attachment?: Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_KeepsNonEmptyBodyWithInlineAttachment_Result_Attachment;
+};
 
 /**
  * Tests - Worker - Interpreters - Ntfy JSON - Ntfy JSON Interpreter - Maps JSON Fields To Notification Object.
@@ -79,6 +135,38 @@ export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_MapsOptionalN
 export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_MapsOptionalNtfyFields_Result = {
   notification: Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_MapsOptionalNtfyFields_Result_Notification;
 };
+
+/**
+ * Tests - Worker - Interpreters - Ntfy JSON - Ntfy JSON Interpreter - Rejects Control Characters In Header Bound Fields.
+ *
+ * @since 2.8.0
+ */
+export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_RejectsControlCharactersInHeaderBoundFields_ControlTitle = Record<string, unknown>;
+
+export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_RejectsControlCharactersInHeaderBoundFields_ControlTag = Record<string, unknown>;
+
+export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_RejectsControlCharactersInHeaderBoundFields_ControlFilenameWithoutAttachment = Record<string, unknown>;
+
+/**
+ * Tests - Worker - Interpreters - Ntfy JSON - Ntfy JSON Interpreter - Rejects Invalid Inline Attachment Combinations.
+ *
+ * @since 2.8.0
+ */
+export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_RejectsInvalidInlineAttachmentCombinations_MissingFilename = Record<string, unknown>;
+
+export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_RejectsInvalidInlineAttachmentCombinations_BlankFilename = Record<string, unknown>;
+
+export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_RejectsInvalidInlineAttachmentCombinations_CombinedAttach = Record<string, unknown>;
+
+export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_RejectsInvalidInlineAttachmentCombinations_EmptyAttachment = Record<string, unknown>;
+
+export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_RejectsInvalidInlineAttachmentCombinations_OrphanAttachmentMessage = Record<string, unknown>;
+
+export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_RejectsInvalidInlineAttachmentCombinations_BlankAttachmentMessage = Record<string, unknown>;
+
+export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_RejectsInvalidInlineAttachmentCombinations_MultilineAttachmentMessage = Record<string, unknown>;
+
+export type Tests_Worker_Interpreters_NtfyJson_NtfyJsonInterpreter_RejectsInvalidInlineAttachmentCombinations_ControlFilename = Record<string, unknown>;
 
 /**
  * Tests - Worker - Interpreters - Ntfy JSON - Ntfy JSON Interpreter - Requires Body Field.

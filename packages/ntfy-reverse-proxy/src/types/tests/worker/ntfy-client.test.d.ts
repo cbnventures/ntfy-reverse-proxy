@@ -43,6 +43,17 @@ export type Tests_Worker_NtfyClient_Client_PublishesWithTheTokenSequenceAndForwa
 export type Tests_Worker_NtfyClient_Client_ReadsMessagesQueuedWithNtfyHeaders_Message = Shared_NtfyMessage & {};
 
 /**
+ * Tests - Worker - Ntfy Client - Client - Uploads Attachments With Priority Tags And Message.
+ *
+ * @since 2.8.0
+ */
+export type Tests_Worker_NtfyClient_Client_UploadsAttachmentsWithPriorityTagsAndMessage_FetchSpy = MockInstance<typeof fetch>;
+
+export type Tests_Worker_NtfyClient_Client_UploadsAttachmentsWithPriorityTagsAndMessage_Attachment = ArrayBuffer;
+
+export type Tests_Worker_NtfyClient_Client_UploadsAttachmentsWithPriorityTagsAndMessage_Delivery = Shared_NtfyDelivery & {};
+
+/**
  * Tests - Worker - Ntfy Client - Client - Uploads Attachments With Their Title And File Name.
  *
  * @since 2.5.0

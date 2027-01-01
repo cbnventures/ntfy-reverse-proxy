@@ -19,23 +19,27 @@ Map a JSON payload with ntfy-compatible fields directly to the <Terminology titl
 
 ## Payload Schema
 
-| Field      | Type       | Required | Description                                                                                                                                                        |
-|------------|------------|----------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `body`     | `string`   | Yes      | The notification message body.                                                                                                                                     |
-| `title`    | `string`   | No       | Notification title.                                                                                                                                                |
-| `priority` | `1-5`      | No       | Priority level (1 = min, 3 = default, 5 = max).                                                                                                                    |
-| `tags`     | `string[]` | No       | Array of tag strings (emoji shortcodes or labels).                                                                                                                 |
-| `icon`     | `string`   | No       | URL of the notification icon.                                                                                                                                      |
-| `actions`  | `string`   | No       | ntfy action string (view, broadcast, http).                                                                                                                        |
-| `attach`   | `string`   | No       | URL of a file to attach.                                                                                                                                           |
-| `filename` | `string`   | No       | Filename for the <Terminology title="A file sent along with the notification" to="/docs/reference/terminology#ntfy-servers-and-messages">attachment</Terminology>. |
-| `markdown` | `boolean`  | No       | Set to `true` to enable markdown rendering.                                                                                                                        |
+| Field                | Type       | Required    | Description                                                                                                                                                                                                                                                                               |
+|----------------------|------------|-------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `body`               | `string`   | Conditional | Notification message body. Required unless `attachment` is provided; omit or set to `""` for an attachment-only upload.                                                                                                                                                                   |
+| `title`              | `string`   | No          | Notification title. Falls back to the context name when omitted.                                                                                                                                                                                                                          |
+| `priority`           | `1-5`      | No          | Priority level (`1` = min, `3` = default, `5` = max). Sent as `X-Priority` on both text messages and inline attachment uploads.                                                                                                                                                           |
+| `tags`               | `string[]` | No          | Array of tag strings (emoji shortcodes or labels). Sent as `X-Tags` on both text messages and inline attachment uploads.                                                                                                                                                                  |
+| `icon`               | `string`   | No          | URL of the notification icon.                                                                                                                                                                                                                                                             |
+| `actions`            | `string`   | No          | ntfy action string (view, broadcast, http).                                                                                                                                                                                                                                               |
+| `attach`             | `string`   | No          | URL of an external file to attach (`X-Attach`). Cannot be combined with `attachment`.                                                                                                                                                                                                     |
+| `attachment`         | `string`   | No          | Inline UTF-8 file content uploaded directly to ntfy as a binary <Terminology title="A file sent along with the notification" to="/docs/reference/terminology#ntfy-servers-and-messages">attachment</Terminology> (`PUT`). Requires `filename` and cannot be combined with `attach`.       |
+| `attachment_message` | `string`   | No          | Single-line caption sent as `X-Message` on an inline <Terminology title="A file sent along with the notification" to="/docs/reference/terminology#ntfy-servers-and-messages">attachment</Terminology> upload. Requires `attachment` and cannot contain line breaks or control characters. |
+| `filename`           | `string`   | Conditional | Filename for the <Terminology title="A file sent along with the notification" to="/docs/reference/terminology#ntfy-servers-and-messages">attachment</Terminology> (`X-Filename`). Required when `attachment` is provided and cannot contain line breaks or control characters.            |
+| `markdown`           | `boolean`  | No          | Set to `true` to enable markdown rendering on `body`.                                                                                                                                                                                                                                     |
 
 :::warning
-A body that isn't valid JSON, such as plain text, fails with HTTP 422. A JSON body without `body`, or with a field of the wrong type, also fails with HTTP 422. These failures follow the normal interpretation-error path, including a configured `error_topic`.
+Invalid JSON, missing both `body` and `attachment`, omitting `filename` when `attachment` is set, combining `attachment` with `attach`, or passing `attachment_message` without `attachment` (or with line breaks) fails with HTTP 422. These failures follow the normal interpretation-error path, including a configured `error_topic`.
 :::
 
-## Example Payload
+## Example Payloads
+
+### Text Notification
 
 ```json
 {
@@ -44,6 +48,21 @@ A body that isn't valid JSON, such as plain text, fails with HTTP 422. A JSON bo
   "priority": 2,
   "tags": ["white_check_mark", "backup"],
   "markdown": true
+}
+```
+
+### Inline Attachment
+
+Omit `body` (or set it to `""`) to send a single `PUT` notification with the file attached. Attachment-only requests stay a single notification even when `show_visitor_info` is enabled on the context.
+
+```json
+{
+  "title": "Diagnostic Report",
+  "priority": 4,
+  "tags": ["warning", "report"],
+  "attachment": "{\"status\":\"degraded\",\"checkedAt\":\"2026-12-31T12:00:00Z\"}",
+  "filename": "diagnostic-report.json",
+  "attachment_message": "Diagnostic snapshot attached."
 }
 ```
 

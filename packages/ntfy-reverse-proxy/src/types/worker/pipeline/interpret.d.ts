@@ -39,9 +39,12 @@ export type Worker_Pipeline_Interpret_ResultNotification = Worker_Pipeline_Inter
 
 export type Worker_Pipeline_Interpret_ResultAttachment = ArrayBuffer;
 
+export type Worker_Pipeline_Interpret_ResultAttachmentMessage = string;
+
 export type Worker_Pipeline_Interpret_Result = {
   notification: Worker_Pipeline_Interpret_ResultNotification;
   attachment?: Worker_Pipeline_Interpret_ResultAttachment;
+  attachmentMessage?: Worker_Pipeline_Interpret_ResultAttachmentMessage;
 };
 
 export type Worker_Pipeline_Interpret_Interpreter = (input: Worker_Pipeline_Interpret_Input, context?: Worker_Pipeline_Interpret_Context) => Worker_Pipeline_Interpret_Result | null | Promise<Worker_Pipeline_Interpret_Result | null>;

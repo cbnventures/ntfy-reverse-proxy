@@ -3,6 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { deliver } from '../../../worker/pipeline/deliver.js';
 
 import type {
+  Tests_Worker_Pipeline_Deliver_Deliver_ForwardsAttachmentMetadataToTheOutbox_Attachment,
+  Tests_Worker_Pipeline_Deliver_Deliver_ForwardsAttachmentMetadataToTheOutbox_EnqueueInput,
+  Tests_Worker_Pipeline_Deliver_Deliver_ForwardsAttachmentMetadataToTheOutbox_Options,
+  Tests_Worker_Pipeline_Deliver_Deliver_ForwardsAttachmentMetadataToTheOutbox_Outbox,
   Tests_Worker_Pipeline_Deliver_Deliver_UsesTheExplicitContextIDAsTheIsolatedLaneName_EnqueueInput,
   Tests_Worker_Pipeline_Deliver_Deliver_UsesTheExplicitContextIDAsTheIsolatedLaneName_Options,
   Tests_Worker_Pipeline_Deliver_Deliver_UsesTheExplicitContextIDAsTheIsolatedLaneName_Outbox,
@@ -89,6 +93,75 @@ describe('deliver', () => {
     expect(enqueueInput['interpreterName']).toBe('synology');
 
     expect(result['state']).toBe('delivered');
+
+    return;
+  });
+
+  it('forwards attachment metadata to the outbox', async () => {
+    let enqueueInput: Tests_Worker_Pipeline_Deliver_Deliver_ForwardsAttachmentMetadataToTheOutbox_EnqueueInput = undefined;
+    const outbox: Tests_Worker_Pipeline_Deliver_Deliver_ForwardsAttachmentMetadataToTheOutbox_Outbox = {
+      getByName: () => ({
+        enqueue: (input) => {
+          enqueueInput = input;
+
+          return Promise.resolve({
+            deliveryId: 'delivery-attach',
+            state: 'delivered',
+            pending: 0,
+            sendResult: {
+              results: [],
+              fallbackUsed: false,
+            },
+          });
+        },
+      }),
+    };
+    const attachment: Tests_Worker_Pipeline_Deliver_Deliver_ForwardsAttachmentMetadataToTheOutbox_Attachment = new TextEncoder().encode('{"ok":true}').buffer as ArrayBuffer;
+    const options: Tests_Worker_Pipeline_Deliver_Deliver_ForwardsAttachmentMetadataToTheOutbox_Options = {
+      messages: [],
+      servers: [{
+        name: 'alpha',
+        server: 'https://ntfy.alpha.example.com',
+        token: 'tk_alpha',
+      }],
+      primaryServer: {
+        name: 'alpha',
+        server: 'https://ntfy.alpha.example.com',
+        token: 'tk_alpha',
+      },
+      topic: 'test-topic',
+      mode: 'send-once',
+      contextName: 'Report Context',
+      interpreterName: 'ntfy-json',
+      attachment,
+      filename: 'report.json',
+      attachmentTitle: 'Diagnostic Report',
+      attachmentPriority: 4,
+      attachmentTags: [
+        'warning',
+        'report',
+      ],
+      attachmentMessage: 'See attached report.',
+    };
+
+    await deliver('report-context', outbox, options);
+
+    expect(enqueueInput).toBeDefined();
+
+    if (enqueueInput === undefined) {
+      throw new Error('Expected the delivery input to be captured');
+    }
+
+    expect(enqueueInput['attachmentTitle']).toBe('Diagnostic Report');
+
+    expect(enqueueInput['attachmentPriority']).toBe(4);
+
+    expect(enqueueInput['attachmentTags']).toEqual([
+      'warning',
+      'report',
+    ]);
+
+    expect(enqueueInput['attachmentMessage']).toBe('See attached report.');
 
     return;
   });

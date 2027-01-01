@@ -144,6 +144,17 @@ import type {
   Tests_Worker_Index_HandleRequest_RoutesALocalhostRequestByItsContextHeader_Body,
   Tests_Worker_Index_HandleRequest_RoutesALocalhostRequestByItsContextHeader_Request,
   Tests_Worker_Index_HandleRequest_RoutesALocalhostRequestByItsContextHeader_Response,
+  Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_Config,
+  Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_MockFetch,
+  Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_PutBody,
+  Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_PutInit,
+  Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_Request,
+  Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_Response,
+  Tests_Worker_Index_HandleRequest_SendsBodyAndInlineAttachmentWithoutLeakingFilenameOntoStage1POST_Config,
+  Tests_Worker_Index_HandleRequest_SendsBodyAndInlineAttachmentWithoutLeakingFilenameOntoStage1POST_MockFetch,
+  Tests_Worker_Index_HandleRequest_SendsBodyAndInlineAttachmentWithoutLeakingFilenameOntoStage1POST_PostHeaders,
+  Tests_Worker_Index_HandleRequest_SendsBodyAndInlineAttachmentWithoutLeakingFilenameOntoStage1POST_Request,
+  Tests_Worker_Index_HandleRequest_SendsBodyAndInlineAttachmentWithoutLeakingFilenameOntoStage1POST_Response,
   Tests_Worker_Index_HandleRequest_SendsErrorNotificationWhenAuthFailsAndErrorTopicConfigured_MockFetch,
   Tests_Worker_Index_HandleRequest_SendsErrorNotificationWhenAuthFailsAndErrorTopicConfigured_Request,
   Tests_Worker_Index_HandleRequest_SendsErrorNotificationWhenAuthFailsAndErrorTopicConfigured_Response,
@@ -584,6 +595,9 @@ const outbox: Tests_Worker_Index_Outbox = {
         attachment: options['attachment'],
         filename: options['filename'],
         attachmentTitle: options['attachmentTitle'],
+        attachmentPriority: options['attachmentPriority'],
+        attachmentTags: options['attachmentTags'],
+        attachmentMessage: options['attachmentMessage'],
         deliveryId: 'test-delivery',
       });
 
@@ -807,6 +821,152 @@ describe('handleRequest', () => {
     expect(mockFetch).toHaveBeenCalledWith('https://ntfy.alpha.example.com/test-topic', expect.objectContaining({ method: 'PUT' }));
 
     expect(new Uint8Array((mockFetch.mock.calls[0]![1] as RequestInit)['body'] as ArrayBuffer)).toEqual(bytes);
+
+    return;
+  });
+
+  /**
+   * Tests - Worker.
+   *
+   * @since 2.8.0
+   */
+  it('sends attachment only ntfy JSON as single PUT even with visitor info enabled', async () => {
+    const mockFetch: Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_MockFetch = vi.fn().mockResolvedValue(new Response('ok', { status: 200 }));
+
+    vi.stubGlobal('fetch', mockFetch);
+
+    const config: Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_Config = {
+      ...mockConfig,
+      contexts: [{
+        name: 'JSON Report Context',
+        type: 'http',
+        id: 'jsonattach',
+        interpreter: 'ntfy-json',
+        topic: 'reports',
+        mode: 'send-once',
+        show_visitor_info: true,
+        primary_server: 'alpha',
+        servers: ['alpha'],
+      }],
+    };
+    const request: Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_Request = new Request('https://jsonattach.ntfy.example.com/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'cf-connecting-ip': '203.0.113.42',
+      },
+      body: JSON.stringify({
+        title: 'ADT Diagnostic Report',
+        priority: 4,
+        tags: [
+          'warning',
+          'adt',
+        ],
+        attachment: '{"panel":"armed","ok":true}',
+        filename: 'adt-report.json',
+        attachment_message: 'Panel diagnostic snapshot attached.',
+      }),
+    });
+
+    Object.defineProperty(request, 'cf', {
+      value: {
+        country: 'US',
+        region: 'Texas',
+        colo: 'DFW',
+        latitude: '32.77',
+        longitude: '-96.79',
+        asOrganization: 'Example ISP',
+        asn: 64512,
+      },
+    });
+
+    const response: Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_Response = await handleRequest(request, config, undefined, outbox);
+
+    expect(response['status']).toBe(200);
+
+    expect(mockFetch).toHaveBeenCalledOnce();
+
+    expect(mockFetch).toHaveBeenCalledWith('https://ntfy.alpha.example.com/reports', expect.objectContaining({
+      method: 'PUT',
+      headers: expect.objectContaining({
+        'X-Title': 'ADT Diagnostic Report',
+        'X-Priority': '4',
+        'X-Tags': 'warning,adt',
+        'X-Message': 'Panel diagnostic snapshot attached.',
+        'X-Filename': 'adt-report.json',
+      }),
+    }));
+
+    const putInit: Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_PutInit = mockFetch.mock.calls[0]![1];
+    const putBody: Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_PutBody = new TextDecoder('utf-8').decode(putInit['body'] as ArrayBuffer);
+
+    expect(putBody).toBe('{"panel":"armed","ok":true}');
+
+    return;
+  });
+
+  /**
+   * Tests - Worker.
+   *
+   * @since 2.8.0
+   */
+  it('sends body and inline attachment without leaking filename onto Stage 1 POST', async () => {
+    const mockFetch: Tests_Worker_Index_HandleRequest_SendsBodyAndInlineAttachmentWithoutLeakingFilenameOntoStage1POST_MockFetch = vi.fn().mockResolvedValue(new Response('ok', { status: 200 }));
+
+    vi.stubGlobal('fetch', mockFetch);
+
+    const config: Tests_Worker_Index_HandleRequest_SendsBodyAndInlineAttachmentWithoutLeakingFilenameOntoStage1POST_Config = {
+      ...mockConfig,
+      contexts: [{
+        name: 'JSON Report Context',
+        type: 'http',
+        id: 'jsonboth',
+        interpreter: 'ntfy-json',
+        topic: 'reports',
+        mode: 'send-once',
+        show_visitor_info: false,
+        primary_server: 'alpha',
+        servers: ['alpha'],
+      }],
+    };
+    const request: Tests_Worker_Index_HandleRequest_SendsBodyAndInlineAttachmentWithoutLeakingFilenameOntoStage1POST_Request = new Request('https://jsonboth.ntfy.example.com/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: 'ADT Diagnostic Report',
+        body: 'Summary message before attachment.',
+        priority: 4,
+        tags: ['warning'],
+        attachment: '{"panel":"armed"}',
+        filename: 'adt-report.json',
+        attachment_message: 'Panel diagnostic snapshot attached.',
+      }),
+    });
+    const response: Tests_Worker_Index_HandleRequest_SendsBodyAndInlineAttachmentWithoutLeakingFilenameOntoStage1POST_Response = await handleRequest(request, config, undefined, outbox);
+
+    expect(response['status']).toBe(200);
+
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+
+    expect(mockFetch).toHaveBeenNthCalledWith(1, 'https://ntfy.alpha.example.com/reports', expect.objectContaining({
+      method: 'POST',
+      body: 'Summary message before attachment.',
+    }));
+
+    const postHeaders: Tests_Worker_Index_HandleRequest_SendsBodyAndInlineAttachmentWithoutLeakingFilenameOntoStage1POST_PostHeaders = (mockFetch.mock.calls[0]![1] as RequestInit)['headers'] as Tests_Worker_Index_HandleRequest_SendsBodyAndInlineAttachmentWithoutLeakingFilenameOntoStage1POST_PostHeaders;
+
+    expect(postHeaders['X-Filename']).toBeUndefined();
+
+    expect(mockFetch).toHaveBeenNthCalledWith(2, 'https://ntfy.alpha.example.com/reports', expect.objectContaining({
+      method: 'PUT',
+      headers: expect.objectContaining({
+        'X-Title': 'ADT Diagnostic Report',
+        'X-Priority': '4',
+        'X-Tags': 'warning',
+        'X-Message': 'Panel diagnostic snapshot attached.',
+        'X-Filename': 'adt-report.json',
+      }),
+    }));
 
     return;
   });

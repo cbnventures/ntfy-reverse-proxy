@@ -50,6 +50,15 @@ export type Tests_Worker_Pipeline_Send_Send_AddsAPartWhenTheFallbackNotePushesAM
 export type Tests_Worker_Pipeline_Send_Send_FallsBackToNextServerWhenPrimaryFailsInSendOnce_Result = Readonly<Worker_Pipeline_Send_Result>;
 
 /**
+ * Tests - Worker - Pipeline - Send - Send - Forwards Attachment Metadata Headers On Attachment Only Upload.
+ *
+ * @since 2.8.0
+ */
+export type Tests_Worker_Pipeline_Send_Send_ForwardsAttachmentMetadataHeadersOnAttachmentOnlyUpload_Attachment = ArrayBuffer;
+
+export type Tests_Worker_Pipeline_Send_Send_ForwardsAttachmentMetadataHeadersOnAttachmentOnlyUpload_Result = Readonly<Worker_Pipeline_Send_Result>;
+
+/**
  * Tests - Worker - Pipeline - Send - Send - Handles Stage 2 Binary Attachment.
  *
  * @since 2.0.0

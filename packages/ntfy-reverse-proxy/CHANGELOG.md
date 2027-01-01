@@ -1,5 +1,10 @@
 # ntfy-reverse-proxy
 
+## 2.8.0 - 2027-01-01
+
+### ADDED
+- Support inline UTF-8 attachments in ntfy-json, including attachment-only notifications with titles, priorities, tags, and captions.
+
 ## 2.7.5 - 2027-01-01
 
 ### UPDATED

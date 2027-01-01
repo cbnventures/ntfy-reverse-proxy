@@ -376,6 +376,9 @@ class Runner extends DurableObject<Worker_DurableObjects_DeliveryOutbox_Runner_E
       ...((options['visitorIp'] !== undefined) ? { visitorIp: options['visitorIp'] } : {}),
       ...((options['filename'] !== undefined) ? { filename: options['filename'] } : {}),
       ...((options['attachmentTitle'] !== undefined) ? { attachmentTitle: options['attachmentTitle'] } : {}),
+      ...((options['attachmentPriority'] !== undefined) ? { attachmentPriority: options['attachmentPriority'] } : {}),
+      ...((options['attachmentTags'] !== undefined) ? { attachmentTags: options['attachmentTags'] } : {}),
+      ...((options['attachmentMessage'] !== undefined) ? { attachmentMessage: options['attachmentMessage'] } : {}),
       hasAttachment: options['attachment'] !== undefined,
     };
     const payloadJson: Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_PayloadJson = JSON.stringify(payload);
@@ -733,6 +736,9 @@ class Runner extends DurableObject<Worker_DurableObjects_DeliveryOutbox_Runner_E
       ...((attachment !== undefined) ? { attachment } : {}),
       ...((payload['filename'] !== undefined) ? { filename: payload['filename'] } : {}),
       ...((attachmentTitle !== undefined) ? { attachmentTitle } : {}),
+      ...((payload['attachmentPriority'] !== undefined) ? { attachmentPriority: payload['attachmentPriority'] } : {}),
+      ...((payload['attachmentTags'] !== undefined) ? { attachmentTags: payload['attachmentTags'] } : {}),
+      ...((payload['attachmentMessage'] !== undefined) ? { attachmentMessage: payload['attachmentMessage'] } : {}),
       deliveryId: notification['deliveryId'],
       completedStages,
       onStageSuccess: (serverName, stage) => {

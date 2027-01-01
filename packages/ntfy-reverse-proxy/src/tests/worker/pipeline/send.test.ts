@@ -9,6 +9,8 @@ import type {
   Tests_Worker_Pipeline_Send_Send_AddsAPartWhenTheFallbackNotePushesAMessageOverTheSizeLimit_FallbackTitles,
   Tests_Worker_Pipeline_Send_Send_AddsAPartWhenTheFallbackNotePushesAMessageOverTheSizeLimit_Result,
   Tests_Worker_Pipeline_Send_Send_FallsBackToNextServerWhenPrimaryFailsInSendOnce_Result,
+  Tests_Worker_Pipeline_Send_Send_ForwardsAttachmentMetadataHeadersOnAttachmentOnlyUpload_Attachment,
+  Tests_Worker_Pipeline_Send_Send_ForwardsAttachmentMetadataHeadersOnAttachmentOnlyUpload_Result,
   Tests_Worker_Pipeline_Send_Send_HandlesStage2BinaryAttachment_Attachment,
   Tests_Worker_Pipeline_Send_Send_HandlesStage2BinaryAttachment_Result,
   Tests_Worker_Pipeline_Send_Send_NumbersEachPartOfASplitMessageAndStopsAtTheFirstHttpFailure_Result,
@@ -173,6 +175,51 @@ describe('send', () => {
     expect(result['results'][0]!['stages']).toContain('stage-1: ok');
 
     expect(result['results'][0]!['stages']).toContain('stage-2: ok');
+
+    return;
+  });
+
+  it('forwards attachment metadata headers on attachment only upload', async () => {
+    mockFetch.mockResolvedValueOnce(new Response('ok', { status: 200 }));
+
+    const attachment: Tests_Worker_Pipeline_Send_Send_ForwardsAttachmentMetadataHeadersOnAttachmentOnlyUpload_Attachment = new TextEncoder().encode('{"ok":true}').buffer as ArrayBuffer;
+    const result: Tests_Worker_Pipeline_Send_Send_ForwardsAttachmentMetadataHeadersOnAttachmentOnlyUpload_Result = await send({
+      messages: [],
+      servers: [servers[0]!],
+      primaryServer: servers[0]!,
+      topic: 'test-topic',
+      mode: 'send-once',
+      visitorIp: '1.2.3.4',
+      attachment,
+      filename: 'report.json',
+      attachmentTitle: 'Diagnostic Report',
+      attachmentPriority: 4,
+      attachmentTags: [
+        'warning',
+        'report',
+      ],
+      attachmentMessage: 'See attached report.',
+      deliveryId: 'delivery-attach-1',
+    });
+
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+
+    expect(mockFetch).toHaveBeenCalledWith('https://ntfy.alpha.example.com/test-topic', {
+      method: 'PUT',
+      headers: {
+        'Authorization': 'Bearer tk_abc',
+        'X-Title': 'Diagnostic Report',
+        'X-Priority': '4',
+        'X-Tags': 'warning,report',
+        'X-Message': 'See attached report.',
+        'X-Filename': 'report.json',
+        'X-Sequence-ID': 'delivery-attach-1-attachment',
+        'X-Forwarded-For': '1.2.3.4',
+      },
+      body: attachment,
+    });
+
+    expect(result['results'][0]!['stages']).toEqual(['stage-2: ok']);
 
     return;
   });

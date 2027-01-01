@@ -36,12 +36,14 @@ import type {
   Worker_Handlers_HandleEmail_ErrorStack,
   Worker_Handlers_HandleEmail_FatalDebugStr,
   Worker_Handlers_HandleEmail_FatalErrorMessage,
+  Worker_Handlers_HandleEmail_FormatNotification,
   Worker_Handlers_HandleEmail_Formatted,
   Worker_Handlers_HandleEmail_From,
   Worker_Handlers_HandleEmail_Interpreted,
   Worker_Handlers_HandleEmail_InterpretErrorAttachmentBuffer,
   Worker_Handlers_HandleEmail_InterpretErrorAttachmentData,
   Worker_Handlers_HandleEmail_InterpretErrorAttachmentJson,
+  Worker_Handlers_HandleEmail_IsAttachmentOnly,
   Worker_Handlers_HandleEmail_Kv,
   Worker_Handlers_HandleEmail_Messages,
   Worker_Handlers_HandleEmail_Outbox,
@@ -72,6 +74,7 @@ import type {
   Worker_Handlers_HandleRequest_DebugRawRequestStr,
   Worker_Handlers_HandleRequest_DeliveryResult,
   Worker_Handlers_HandleRequest_FatalErrorMessage,
+  Worker_Handlers_HandleRequest_FormatNotification,
   Worker_Handlers_HandleRequest_Formatted,
   Worker_Handlers_HandleRequest_Input,
   Worker_Handlers_HandleRequest_Interpreted,
@@ -87,6 +90,7 @@ import type {
   Worker_Handlers_HandleRequest_InterpretErrorMessage,
   Worker_Handlers_HandleRequest_InterpretErrorName,
   Worker_Handlers_HandleRequest_InterpretErrorStack,
+  Worker_Handlers_HandleRequest_IsAttachmentOnly,
   Worker_Handlers_HandleRequest_Issued,
   Worker_Handlers_HandleRequest_Kv,
   Worker_Handlers_HandleRequest_LocalContext,
@@ -526,8 +530,19 @@ async function handleRequest(request: Worker_Handlers_HandleRequest_Request, con
 
     // 6. Format.
     const visitorIpHeader: Worker_Handlers_HandleRequest_VisitorIpHeader = received['headers'].get('cf-connecting-ip');
-    const formatted: Worker_Handlers_HandleRequest_Formatted = format(interpreted['notification'], {
-      showVisitorInfo: ctx['show_visitor_info'],
+    const isAttachmentOnly: Worker_Handlers_HandleRequest_IsAttachmentOnly = interpreted['attachment'] !== undefined && interpreted['notification']['body'].length === 0;
+    const formatNotification: Worker_Handlers_HandleRequest_FormatNotification = (interpreted['attachment'] !== undefined) ? {
+      body: interpreted['notification']['body'],
+      ...((interpreted['notification']['title'] !== undefined) ? { title: interpreted['notification']['title'] } : {}),
+      ...((interpreted['notification']['priority'] !== undefined) ? { priority: interpreted['notification']['priority'] } : {}),
+      ...((interpreted['notification']['tags'] !== undefined) ? { tags: interpreted['notification']['tags'] } : {}),
+      ...((interpreted['notification']['icon'] !== undefined) ? { icon: interpreted['notification']['icon'] } : {}),
+      ...((interpreted['notification']['actions'] !== undefined) ? { actions: interpreted['notification']['actions'] } : {}),
+      ...((interpreted['notification']['attach'] !== undefined) ? { attach: interpreted['notification']['attach'] } : {}),
+      ...((interpreted['notification']['markdown'] !== undefined) ? { markdown: interpreted['notification']['markdown'] } : {}),
+    } : interpreted['notification'];
+    const formatted: Worker_Handlers_HandleRequest_Formatted = format(formatNotification, {
+      showVisitorInfo: (isAttachmentOnly === true) ? false : ctx['show_visitor_info'],
       ...((visitorIpHeader !== null) ? { visitorIp: visitorIpHeader } : {}),
       ...((received['cfProperties'] !== undefined) ? { cfProperties: received['cfProperties'] } : {}),
     });
@@ -548,6 +563,12 @@ async function handleRequest(request: Worker_Handlers_HandleRequest_Request, con
       visitorIp: received['headers'].get('cf-connecting-ip') ?? undefined,
       attachment: interpreted['attachment'],
       filename: interpreted['notification']['filename'],
+      ...((interpreted['attachment'] !== undefined) ? {
+        attachmentTitle: interpreted['notification']['title'],
+        ...((interpreted['notification']['priority'] !== undefined) ? { attachmentPriority: interpreted['notification']['priority'] } : {}),
+        ...((interpreted['notification']['tags'] !== undefined) ? { attachmentTags: interpreted['notification']['tags'] } : {}),
+        ...((interpreted['attachmentMessage'] !== undefined) ? { attachmentMessage: interpreted['attachmentMessage'] } : {}),
+      } : {}),
     });
 
     // 9. Respond.
@@ -773,8 +794,19 @@ async function handleEmail(rawEmail: Worker_Handlers_HandleEmail_RawEmail, from:
     }
 
     // 5. Format.
-    const formatted: Worker_Handlers_HandleEmail_Formatted = format(interpreted['notification'], {
-      showVisitorInfo: ctx['show_visitor_info'],
+    const isAttachmentOnly: Worker_Handlers_HandleEmail_IsAttachmentOnly = interpreted['attachment'] !== undefined && interpreted['notification']['body'].length === 0;
+    const formatNotification: Worker_Handlers_HandleEmail_FormatNotification = (interpreted['attachment'] !== undefined) ? {
+      body: interpreted['notification']['body'],
+      ...((interpreted['notification']['title'] !== undefined) ? { title: interpreted['notification']['title'] } : {}),
+      ...((interpreted['notification']['priority'] !== undefined) ? { priority: interpreted['notification']['priority'] } : {}),
+      ...((interpreted['notification']['tags'] !== undefined) ? { tags: interpreted['notification']['tags'] } : {}),
+      ...((interpreted['notification']['icon'] !== undefined) ? { icon: interpreted['notification']['icon'] } : {}),
+      ...((interpreted['notification']['actions'] !== undefined) ? { actions: interpreted['notification']['actions'] } : {}),
+      ...((interpreted['notification']['attach'] !== undefined) ? { attach: interpreted['notification']['attach'] } : {}),
+      ...((interpreted['notification']['markdown'] !== undefined) ? { markdown: interpreted['notification']['markdown'] } : {}),
+    } : interpreted['notification'];
+    const formatted: Worker_Handlers_HandleEmail_Formatted = format(formatNotification, {
+      showVisitorInfo: (isAttachmentOnly === true) ? false : ctx['show_visitor_info'],
     });
 
     // 6. Split.
@@ -792,6 +824,12 @@ async function handleEmail(rawEmail: Worker_Handlers_HandleEmail_RawEmail, from:
       errorTopic: ctx['error_topic'],
       attachment: interpreted['attachment'],
       filename: interpreted['notification']['filename'],
+      ...((interpreted['attachment'] !== undefined) ? {
+        attachmentTitle: interpreted['notification']['title'],
+        ...((interpreted['notification']['priority'] !== undefined) ? { attachmentPriority: interpreted['notification']['priority'] } : {}),
+        ...((interpreted['notification']['tags'] !== undefined) ? { attachmentTags: interpreted['notification']['tags'] } : {}),
+        ...((interpreted['attachmentMessage'] !== undefined) ? { attachmentMessage: interpreted['attachmentMessage'] } : {}),
+      } : {}),
     });
 
     // Debug log for Cloudflare real-time logs.

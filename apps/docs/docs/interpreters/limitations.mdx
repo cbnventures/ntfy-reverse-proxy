@@ -21,22 +21,23 @@ All <Terminology title="Turns one app's raw alert into a clean ntfy message" to=
 
 ## Unsupported ntfy Headers
 
-The proxy builds outgoing headers from the <Terminology title="Turns one app's raw alert into a clean ntfy message" to="/docs/reference/terminology#how-it-works">interpreter</Terminology>'s <Terminology title="The title, body, and tags an interpreter hands back" to="/docs/reference/terminology#how-it-works">notification object</Terminology>. Only 8 notification headers are supported; delivery itself adds `Authorization`, plus `X-Forwarded-For` and `X-Sequence-ID` when they apply:
+The proxy builds outgoing headers from the <Terminology title="Turns one app's raw alert into a clean ntfy message" to="/docs/reference/terminology#how-it-works">interpreter</Terminology>'s <Terminology title="The title, body, and tags an interpreter hands back" to="/docs/reference/terminology#how-it-works">notification object</Terminology>. Only 9 notification headers are supported; delivery itself adds `Authorization`, plus `X-Forwarded-For` and `X-Sequence-ID` when they apply:
 
-| Header       | Notification Field | Description                                                                                                                                                             |
-|--------------|--------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `X-Title`    | `title`            | Message title.                                                                                                                                                          |
-| `X-Priority` | `priority`         | Priority level from 1 (min) to 5 (max).                                                                                                                                 |
-| `X-Tags`     | `tags`             | Comma-separated tags and emoji shortcodes.                                                                                                                              |
-| `X-Markdown` | `markdown`         | Enable Markdown rendering.                                                                                                                                              |
-| `X-Icon`     | `icon`             | URL of a custom notification icon.                                                                                                                                      |
-| `X-Actions`  | `actions`          | Action buttons (view, broadcast, http).                                                                                                                                 |
-| `X-Attach`   | `attach`           | URL of a file to attach.                                                                                                                                                |
-| `X-Filename` | `filename`         | Filename for a binary <Terminology title="A file sent along with the notification" to="/docs/reference/terminology#ntfy-servers-and-messages">attachment</Terminology>. |
+| Header       | Notification Field   | Description                                                                                                                                                                                              |
+|--------------|----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `X-Title`    | `title`              | Message title.                                                                                                                                                                                           |
+| `X-Priority` | `priority`           | Priority level from 1 (min) to 5 (max).                                                                                                                                                                  |
+| `X-Tags`     | `tags`               | Comma-separated tags and emoji shortcodes.                                                                                                                                                               |
+| `X-Markdown` | `markdown`           | Enable Markdown rendering.                                                                                                                                                                               |
+| `X-Icon`     | `icon`               | URL of a custom notification icon.                                                                                                                                                                       |
+| `X-Actions`  | `actions`            | Action buttons (view, broadcast, http).                                                                                                                                                                  |
+| `X-Attach`   | `attach`             | URL of a file to attach.                                                                                                                                                                                 |
+| `X-Filename` | `filename`           | Filename for a binary <Terminology title="A file sent along with the notification" to="/docs/reference/terminology#ntfy-servers-and-messages">attachment</Terminology>.                                  |
+| `X-Message`  | `attachment_message` | Single-line caption sent with an inline <Terminology title="A file sent along with the notification" to="/docs/reference/terminology#ntfy-servers-and-messages">attachment</Terminology> upload (`PUT`). |
 
 ntfy supports additional headers that the proxy does **not** forward: `X-Click`, `X-Delay`, `X-Email`, `X-Call`, and `X-Template`. Incoming request headers are not passed through — the proxy constructs all outgoing headers from the <Terminology title="Turns one app's raw alert into a clean ntfy message" to="/docs/reference/terminology#how-it-works">interpreter</Terminology> output.
 
-The `ntfy-json` <Terminology title="Turns one app's raw alert into a clean ntfy message" to="/docs/reference/terminology#how-it-works">interpreter</Terminology> provides the most control, but is still limited to the 8 fields above. For the full list of ntfy-supported headers, see the [ntfy publishing docs](https://docs.ntfy.sh/publish/).
+The `ntfy-json` <Terminology title="Turns one app's raw alert into a clean ntfy message" to="/docs/reference/terminology#how-it-works">interpreter</Terminology> provides the most control, but is still limited to the 9 fields above. For the full list of ntfy-supported headers, see the [ntfy publishing docs](https://docs.ntfy.sh/publish/).
 
 ## HTML Stripping
 

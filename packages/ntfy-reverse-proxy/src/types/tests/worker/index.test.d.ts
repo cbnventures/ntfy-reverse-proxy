@@ -508,6 +508,38 @@ export type Tests_Worker_Index_HandleRequest_RoutesALocalhostRequestByItsContext
 export type Tests_Worker_Index_HandleRequest_RoutesALocalhostRequestByItsContextHeader_Body = Record<string, unknown>;
 
 /**
+ * Tests - Worker - Index - Handle Request - Sends Attachment Only Ntfy JSON As Single PUT Even With Visitor Info Enabled.
+ *
+ * @since 2.8.0
+ */
+export type Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_MockFetch = ReturnType<typeof vi['fn']>;
+
+export type Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_Config = Lib_Schema_ConfigSchema & {};
+
+export type Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_Request = Request;
+
+export type Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_Response = Response;
+
+export type Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_PutInit = RequestInit;
+
+export type Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_PutBody = string;
+
+/**
+ * Tests - Worker - Index - Handle Request - Sends Body And Inline Attachment Without Leaking Filename Onto Stage 1 POST.
+ *
+ * @since 2.8.0
+ */
+export type Tests_Worker_Index_HandleRequest_SendsBodyAndInlineAttachmentWithoutLeakingFilenameOntoStage1POST_MockFetch = ReturnType<typeof vi['fn']>;
+
+export type Tests_Worker_Index_HandleRequest_SendsBodyAndInlineAttachmentWithoutLeakingFilenameOntoStage1POST_Config = Lib_Schema_ConfigSchema & {};
+
+export type Tests_Worker_Index_HandleRequest_SendsBodyAndInlineAttachmentWithoutLeakingFilenameOntoStage1POST_Request = Request;
+
+export type Tests_Worker_Index_HandleRequest_SendsBodyAndInlineAttachmentWithoutLeakingFilenameOntoStage1POST_Response = Response;
+
+export type Tests_Worker_Index_HandleRequest_SendsBodyAndInlineAttachmentWithoutLeakingFilenameOntoStage1POST_PostHeaders = Record<string, string>;
+
+/**
  * Tests - Worker - Index - Handle Request - Sends Error Notification When Auth Fails And Error Topic Configured.
  *
  * @since 2.0.0
