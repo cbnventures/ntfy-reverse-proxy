@@ -537,6 +537,10 @@ export type Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSingle
 
 export type Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_PutBody = string;
 
+export type Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_InvalidRequest = Request;
+
+export type Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_InvalidResponse = Response;
+
 /**
  * Tests - Worker - Index - Handle Request - Sends Body And Inline Attachment Without Leaking Filename Onto Stage 1 POST.
  *

@@ -5,6 +5,7 @@ import type {
   Worker_Pipeline_Deliver_Deliver_InvalidHeaderReason,
   Worker_Pipeline_Deliver_Deliver_ServerNames,
   Worker_Pipeline_Deliver_EnqueueInput,
+  Worker_Pipeline_Deliver_InvalidDeliveryHeaderError_Constructor_Message,
   Worker_Pipeline_Deliver_Options,
   Worker_Pipeline_Deliver_Outbox,
   Worker_Pipeline_Deliver_Returns,
@@ -19,7 +20,23 @@ import type {
  *
  * @since 2.8.1
  */
-class InvalidDeliveryHeaderError extends Error {}
+class InvalidDeliveryHeaderError extends Error {
+  /**
+   * Worker - Pipeline - Deliver - Constructor.
+   *
+   * Creates an error describing why the notification headers cannot be sent
+   * so callers can return a client error before enqueueing delivery.
+   *
+   * @param {Worker_Pipeline_Deliver_InvalidDeliveryHeaderError_Constructor_Message} message - Message.
+   *
+   * @since 2.8.1
+   */
+  public constructor(message: Worker_Pipeline_Deliver_InvalidDeliveryHeaderError_Constructor_Message) {
+    super(message);
+
+    return;
+  }
+}
 
 /**
  * Worker - Pipeline - Deliver - Deliver.

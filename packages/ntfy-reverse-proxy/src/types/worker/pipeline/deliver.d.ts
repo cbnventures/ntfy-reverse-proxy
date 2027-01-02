@@ -1,7 +1,5 @@
 import type { Worker_Pipeline_Send_Options, Worker_Pipeline_Send_Result } from './send.d.ts';
 
-export type Worker_Pipeline_Deliver_Deliver_InvalidHeaderReason = string | undefined;
-
 /**
  * Worker - Pipeline - Deliver.
  *
@@ -107,4 +105,13 @@ export type Worker_Pipeline_Deliver_EnqueueInput = Worker_Pipeline_Deliver_Enque
  *
  * @since 2.2.1
  */
+export type Worker_Pipeline_Deliver_Deliver_InvalidHeaderReason = string | undefined;
+
 export type Worker_Pipeline_Deliver_Deliver_ServerNames = string[];
+
+/**
+ * Worker - Pipeline - Deliver - Invalid Delivery Header Error - Constructor.
+ *
+ * @since 2.8.1
+ */
+export type Worker_Pipeline_Deliver_InvalidDeliveryHeaderError_Constructor_Message = string;

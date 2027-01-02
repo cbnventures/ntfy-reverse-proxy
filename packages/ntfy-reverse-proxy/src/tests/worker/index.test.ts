@@ -149,6 +149,8 @@ import type {
   Tests_Worker_Index_HandleRequest_RoutesALocalhostRequestByItsContextHeader_Request,
   Tests_Worker_Index_HandleRequest_RoutesALocalhostRequestByItsContextHeader_Response,
   Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_Config,
+  Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_InvalidRequest,
+  Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_InvalidResponse,
   Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_MockFetch,
   Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_PutBody,
   Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_PutInit,
@@ -974,7 +976,7 @@ describe('handleRequest', () => {
 
     expect(putBody).toBe('{"panel":"armed","ok":true}');
 
-    const invalidRequest: Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_Request = new Request(request['url'], {
+    const invalidRequest: Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_InvalidRequest = new Request(request['url'], {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -983,7 +985,7 @@ describe('handleRequest', () => {
         filename: 'diagnostics.txt',
       }),
     });
-    const invalidResponse: Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_Response = await handleRequest(invalidRequest, config, undefined, outbox);
+    const invalidResponse: Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_InvalidResponse = await handleRequest(invalidRequest, config, undefined, outbox);
 
     expect(invalidResponse['status']).toBe(422);
 
