@@ -111,3 +111,61 @@ export type Worker_NtfyClient_Runner_Upload_Returns = Promise<Shared_NtfyDeliver
 export type Worker_NtfyClient_Runner_Upload_Headers = Record<string, string>;
 
 export type Worker_NtfyClient_Runner_Upload_Response = Response;
+
+/**
+ * Worker - Ntfy Client - Runner - Validate Delivery Headers.
+ *
+ * @since 2.8.1
+ */
+export type Worker_NtfyClient_Runner_ValidateDeliveryHeaders_InputMessages = Shared_NtfyMessage[];
+
+export type Worker_NtfyClient_Runner_ValidateDeliveryHeaders_InputHasAttachment = boolean;
+
+export type Worker_NtfyClient_Runner_ValidateDeliveryHeaders_InputVisitorIp = string | undefined;
+
+export type Worker_NtfyClient_Runner_ValidateDeliveryHeaders_InputFilename = string | undefined;
+
+export type Worker_NtfyClient_Runner_ValidateDeliveryHeaders_InputAttachmentTitle = string | undefined;
+
+export type Worker_NtfyClient_Runner_ValidateDeliveryHeaders_InputAttachmentPriority = number | undefined;
+
+export type Worker_NtfyClient_Runner_ValidateDeliveryHeaders_InputAttachmentTags = string[] | undefined;
+
+export type Worker_NtfyClient_Runner_ValidateDeliveryHeaders_InputAttachmentMessage = string | undefined;
+
+export type Worker_NtfyClient_Runner_ValidateDeliveryHeaders_Input = {
+  messages: Worker_NtfyClient_Runner_ValidateDeliveryHeaders_InputMessages;
+  hasAttachment: Worker_NtfyClient_Runner_ValidateDeliveryHeaders_InputHasAttachment;
+  visitorIp?: Worker_NtfyClient_Runner_ValidateDeliveryHeaders_InputVisitorIp;
+  filename?: Worker_NtfyClient_Runner_ValidateDeliveryHeaders_InputFilename;
+  attachmentTitle?: Worker_NtfyClient_Runner_ValidateDeliveryHeaders_InputAttachmentTitle;
+  attachmentPriority?: Worker_NtfyClient_Runner_ValidateDeliveryHeaders_InputAttachmentPriority;
+  attachmentTags?: Worker_NtfyClient_Runner_ValidateDeliveryHeaders_InputAttachmentTags;
+  attachmentMessage?: Worker_NtfyClient_Runner_ValidateDeliveryHeaders_InputAttachmentMessage;
+};
+
+export type Worker_NtfyClient_Runner_ValidateDeliveryHeaders_Returns = string | undefined;
+
+export type Worker_NtfyClient_Runner_ValidateDeliveryHeaders_Headers = Record<string, string>;
+
+export type Worker_NtfyClient_Runner_ValidateDeliveryHeaders_Error = string | undefined;
+
+export type Worker_NtfyClient_Runner_ValidateDeliveryHeaders_AttachmentHeaders = Record<string, string>;
+
+export type Worker_NtfyClient_Runner_ValidateDeliveryHeaders_AttachmentError = string | undefined;
+
+export type Worker_NtfyClient_Runner_ValidateHeaderRecord_Headers = Record<string, string>;
+
+export type Worker_NtfyClient_Runner_ValidateHeaderRecord_Returns = string | undefined;
+
+export type Worker_NtfyClient_Runner_ValidateHeaderRecord_Entries = Array<[string, string]>;
+
+export type Worker_NtfyClient_Runner_ValidateHeaderRecord_Name = string;
+
+export type Worker_NtfyClient_Runner_ValidateHeaderRecord_Value = string;
+
+export type Worker_NtfyClient_Runner_ValidateHeaderRecord_Index = number;
+
+export type Worker_NtfyClient_Runner_ValidateHeaderRecord_CharCode = number;
+
+export type Worker_NtfyClient_Runner_ValidateHeaderRecord_Validated = Headers;

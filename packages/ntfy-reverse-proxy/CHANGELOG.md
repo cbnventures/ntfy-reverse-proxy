@@ -1,5 +1,11 @@
 # ntfy-reverse-proxy
 
+## 2.8.1 - 2027-01-02
+
+### FIXED
+- Route incoming email by the SMTP envelope recipient.
+- Reject invalid notification headers before queueing and discard queued notifications with invalid headers so later deliveries can continue.
+
 ## 2.8.0 - 2027-01-01
 
 ### ADDED

@@ -175,6 +175,43 @@ export type Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsAR
 export type Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsARowWhoseConfiguredServerIsMissing_Rows = Array<Record<string, SqlStorageValue>>;
 
 /**
+ * Tests - Worker - Durable Objects - Delivery Outbox - Delivery Outbox - Discards Invalid Notification Headers Before Queueing So Later Rows Deliver.
+ *
+ * @since 2.8.1
+ */
+export type Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsInvalidNotificationHeadersBeforeQueueingSoLaterRowsDeliver_Outbox = DeliveryOutbox & {};
+
+export type Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsInvalidNotificationHeadersBeforeQueueingSoLaterRowsDeliver_MockFetch = ReturnType<typeof vi['fn']>;
+
+export type Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsInvalidNotificationHeadersBeforeQueueingSoLaterRowsDeliver_InvalidResult = Worker_Pipeline_Deliver_Result & {};
+
+export type Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsInvalidNotificationHeadersBeforeQueueingSoLaterRowsDeliver_GoodResult = Worker_Pipeline_Deliver_Result & {};
+
+/**
+ * Tests - Worker - Durable Objects - Delivery Outbox - Delivery Outbox - Discards Non Latin1 Attachment Headers Before Queueing.
+ *
+ * @since 2.8.1
+ */
+export type Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsNonLatin1AttachmentHeadersBeforeQueueing_Outbox = DeliveryOutbox & {};
+
+export type Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsNonLatin1AttachmentHeadersBeforeQueueing_MockFetch = ReturnType<typeof vi['fn']>;
+
+export type Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsNonLatin1AttachmentHeadersBeforeQueueing_Attachment = ArrayBuffer;
+
+export type Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsNonLatin1AttachmentHeadersBeforeQueueing_Result = Worker_Pipeline_Deliver_Result & {};
+
+/**
+ * Tests - Worker - Durable Objects - Delivery Outbox - Delivery Outbox - Discards Pre Existing Stored Rows With Invalid Headers On Drain.
+ *
+ * @since 2.8.1
+ */
+export type Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsPreExistingStoredRowsWithInvalidHeadersOnDrain_Outbox = DeliveryOutbox & {};
+
+export type Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsPreExistingStoredRowsWithInvalidHeadersOnDrain_MockFetch = ReturnType<typeof vi['fn']>;
+
+export type Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsPreExistingStoredRowsWithInvalidHeadersOnDrain_Result = Worker_Pipeline_Deliver_Result & {};
+
+/**
  * Tests - Worker - Durable Objects - Delivery Outbox - Delivery Outbox - Preserves Attachment Metadata Across Alarm Retries.
  *
  * @since 2.8.0

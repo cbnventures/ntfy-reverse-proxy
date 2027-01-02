@@ -32,6 +32,8 @@ export type Worker_Handlers_HandleEmail_RawEmail = string;
 
 export type Worker_Handlers_HandleEmail_From = string;
 
+export type Worker_Handlers_HandleEmail_To = string;
+
 export type Worker_Handlers_HandleEmail_Config = Lib_Schema_ConfigSchema;
 
 export type Worker_Handlers_HandleEmail_Kv = KVNamespace | undefined;
@@ -43,6 +45,12 @@ export type Worker_Handlers_HandleEmail_Returns = Promise<void>;
 export type Worker_Handlers_HandleEmail_Parsed = Worker_Pipeline_Email_Result & {};
 
 export type Worker_Handlers_HandleEmail_DebugRawEmailStr = string;
+
+export type Worker_Handlers_HandleEmail_TrimmedEnvelopeTo = string;
+
+export type Worker_Handlers_HandleEmail_NormalizedEnvelopeTo = string;
+
+export type Worker_Handlers_HandleEmail_AtIndex = number;
 
 export type Worker_Handlers_HandleEmail_RecipientLocalPart = string;
 

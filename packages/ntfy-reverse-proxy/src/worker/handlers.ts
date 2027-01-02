@@ -2,7 +2,7 @@ import { matchContextRequest } from '../lib/context-url.js';
 import { SECRET_PATH_PREFIX } from '../lib/item.js';
 import { landingPage } from './landing/page.js';
 import { authenticate, timingSafeEqual } from './pipeline/authenticate.js';
-import { deliver } from './pipeline/deliver.js';
+import { deliver, InvalidDeliveryHeaderError } from './pipeline/deliver.js';
 import { parseEmail } from './pipeline/email.js';
 import { format } from './pipeline/format.js';
 import { interpret } from './pipeline/interpret.js';
@@ -19,6 +19,7 @@ import {
 import { split } from './pipeline/split.js';
 
 import type {
+  Worker_Handlers_HandleEmail_AtIndex,
   Worker_Handlers_HandleEmail_AuthErrorAttachmentBuffer,
   Worker_Handlers_HandleEmail_AuthErrorAttachmentData,
   Worker_Handlers_HandleEmail_AuthErrorAttachmentJson,
@@ -46,6 +47,7 @@ import type {
   Worker_Handlers_HandleEmail_IsAttachmentOnly,
   Worker_Handlers_HandleEmail_Kv,
   Worker_Handlers_HandleEmail_Messages,
+  Worker_Handlers_HandleEmail_NormalizedEnvelopeTo,
   Worker_Handlers_HandleEmail_Outbox,
   Worker_Handlers_HandleEmail_Parsed,
   Worker_Handlers_HandleEmail_PrimaryServer,
@@ -54,6 +56,8 @@ import type {
   Worker_Handlers_HandleEmail_ResolvedServers,
   Worker_Handlers_HandleEmail_Returns,
   Worker_Handlers_HandleEmail_Routed,
+  Worker_Handlers_HandleEmail_To,
+  Worker_Handlers_HandleEmail_TrimmedEnvelopeTo,
   Worker_Handlers_HandleRequest_AttachmentUrl,
   Worker_Handlers_HandleRequest_AuthEntryName,
   Worker_Handlers_HandleRequest_AuthEntryValue,
@@ -590,6 +594,16 @@ async function handleRequest(request: Worker_Handlers_HandleRequest_Request, con
 
     return response;
   } catch (err) {
+    if (err instanceof InvalidDeliveryHeaderError) {
+      return new Response(JSON.stringify({
+        status: 'error',
+        message: err.message,
+      }, null, 2), {
+        status: 422,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
     const fatalErrorMessage: Worker_Handlers_HandleRequest_FatalErrorMessage = (err instanceof Error) ? err.message : 'Internal server error';
     const body: Worker_Handlers_HandleRequest_Body = (config['settings']['show_response_output'] === true) ? {
       status: 'error',
@@ -614,6 +628,7 @@ async function handleRequest(request: Worker_Handlers_HandleRequest_Request, con
  *
  * @param {Worker_Handlers_HandleEmail_RawEmail} rawEmail - Raw email.
  * @param {Worker_Handlers_HandleEmail_From}     from     - From.
+ * @param {Worker_Handlers_HandleEmail_To}       to       - To.
  * @param {Worker_Handlers_HandleEmail_Config}   config   - Config.
  * @param {Worker_Handlers_HandleEmail_Kv}       kv       - Kv.
  * @param {Worker_Handlers_HandleEmail_Outbox}   outbox   - Outbox.
@@ -622,7 +637,7 @@ async function handleRequest(request: Worker_Handlers_HandleRequest_Request, con
  *
  * @since 2.0.0
  */
-async function handleEmail(rawEmail: Worker_Handlers_HandleEmail_RawEmail, from: Worker_Handlers_HandleEmail_From, config: Worker_Handlers_HandleEmail_Config, kv: Worker_Handlers_HandleEmail_Kv, outbox: Worker_Handlers_HandleEmail_Outbox): Worker_Handlers_HandleEmail_Returns {
+async function handleEmail(rawEmail: Worker_Handlers_HandleEmail_RawEmail, from: Worker_Handlers_HandleEmail_From, to: Worker_Handlers_HandleEmail_To, config: Worker_Handlers_HandleEmail_Config, kv: Worker_Handlers_HandleEmail_Kv, outbox: Worker_Handlers_HandleEmail_Outbox): Worker_Handlers_HandleEmail_Returns {
   try {
     // 1. Parse email.
     const parsed: Worker_Handlers_HandleEmail_Parsed = await parseEmail(rawEmail);
@@ -631,15 +646,22 @@ async function handleEmail(rawEmail: Worker_Handlers_HandleEmail_RawEmail, from:
     const debugRawEmailStr: Worker_Handlers_HandleEmail_DebugRawEmailStr = JSON.stringify({
       debug: 'raw_email',
       from,
-      to: parsed['to'],
+      to,
+      headerTo: parsed['to'],
       subject: parsed['subject'],
       rawEmail,
     });
 
     console.info(debugRawEmailStr);
 
-    // 2. Route by recipient local part.
-    const recipientLocalPart: Worker_Handlers_HandleEmail_RecipientLocalPart = parsed['to'].split('@')[0] ?? '';
+    // 2. Route by SMTP envelope recipient local part.
+    const trimmedEnvelopeTo: Worker_Handlers_HandleEmail_TrimmedEnvelopeTo = to.trim();
+    const normalizedEnvelopeTo: Worker_Handlers_HandleEmail_NormalizedEnvelopeTo = (
+      trimmedEnvelopeTo.startsWith('<') === true
+      && trimmedEnvelopeTo.endsWith('>') === true
+    ) ? trimmedEnvelopeTo.slice(1, -1).trim() : trimmedEnvelopeTo;
+    const atIndex: Worker_Handlers_HandleEmail_AtIndex = normalizedEnvelopeTo.indexOf('@');
+    const recipientLocalPart: Worker_Handlers_HandleEmail_RecipientLocalPart = (atIndex > 0) ? normalizedEnvelopeTo.slice(0, atIndex) : '';
     const routed: Worker_Handlers_HandleEmail_Routed = route('email', recipientLocalPart, config);
 
     if (

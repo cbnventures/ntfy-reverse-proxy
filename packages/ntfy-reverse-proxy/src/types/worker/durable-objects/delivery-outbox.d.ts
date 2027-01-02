@@ -51,6 +51,8 @@ export type Worker_DurableObjects_DeliveryOutbox_DeliveryRetryMaxMilliseconds = 
  */
 export type Worker_DurableObjects_DeliveryOutbox_MissingServerErrorName = string;
 
+export type Worker_DurableObjects_DeliveryOutbox_InvalidHeaderErrorName = string;
+
 /**
  * Worker - Durable Objects - Delivery Outbox - Attachment Chunk Bytes.
  *
@@ -171,6 +173,12 @@ export type Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_Resolved = {
 };
 
 export type Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_AttachmentTitle = string | undefined;
+
+export type Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_Messages = Worker_Pipeline_Deliver_EnqueueOptions['messages'];
+
+export type Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_InvalidHeaderReason = string | undefined;
+
+export type Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_InvalidHeaderError = Error;
 
 /**
  * Worker - Durable Objects - Delivery Outbox - Runner - Checkpoint.
@@ -329,6 +337,35 @@ export type Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_Payload = {
 };
 
 export type Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_PayloadJson = string;
+
+export type Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_InvalidHeaderReason = string | undefined;
+
+export type Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_InvalidNotificationPosition = number;
+
+export type Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_InvalidNotificationDeliveryId = string;
+
+export type Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_InvalidNotificationPayload = string;
+
+export type Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_InvalidNotificationAttemptCount = number;
+
+export type Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_InvalidNotificationDiagnosticConfig = string | null;
+
+export type Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_InvalidNotificationCreatedAt = number;
+
+export type Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_InvalidNotification = {
+  position: Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_InvalidNotificationPosition;
+  deliveryId: Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_InvalidNotificationDeliveryId;
+  payload: Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_InvalidNotificationPayload;
+  attemptCount: Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_InvalidNotificationAttemptCount;
+  diagnosticConfig: Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_InvalidNotificationDiagnosticConfig;
+  createdAt: Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_InvalidNotificationCreatedAt;
+};
+
+export type Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_InvalidPendingRowPending = number;
+
+export type Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_InvalidPendingRow = {
+  pending: Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_InvalidPendingRowPending;
+};
 
 export type Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_AttachmentBytes = Uint8Array | undefined;
 

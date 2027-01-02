@@ -86,7 +86,7 @@ function createWorker(rawConfig: Worker_Index_CreateWorker_RawConfig): Worker_In
       const kv: Worker_Index_CreateWorker_Email_Kv = env['KV'] as Worker_Index_CreateWorker_Email_Kv;
       const outbox: Worker_Index_CreateWorker_Email_Outbox = env['DELIVERY_OUTBOX'] as Worker_Index_CreateWorker_Email_Outbox;
 
-      await handleEmail(rawEmail, message['from'], result['data'], kv, outbox);
+      await handleEmail(rawEmail, message['from'], message['to'], result['data'], kv, outbox);
 
       return;
     },

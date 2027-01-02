@@ -14,6 +14,7 @@ import type {
   Worker_DurableObjects_DeliveryOutbox_DeliverySucceeded_Mode,
   Worker_DurableObjects_DeliveryOutbox_DeliverySucceeded_Returns,
   Worker_DurableObjects_DeliveryOutbox_DeliverySucceeded_SendResult,
+  Worker_DurableObjects_DeliveryOutbox_InvalidHeaderErrorName,
   Worker_DurableObjects_DeliveryOutbox_MissingServerErrorName,
   Worker_DurableObjects_DeliveryOutbox_Runner_Alarm_ActiveDrain,
   Worker_DurableObjects_DeliveryOutbox_Runner_Alarm_Returns,
@@ -21,6 +22,9 @@ import type {
   Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_Attachment,
   Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_AttachmentTitle,
   Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_CompletedStages,
+  Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_InvalidHeaderError,
+  Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_InvalidHeaderReason,
+  Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_Messages,
   Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_Notification,
   Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_Payload,
   Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_Resolved,
@@ -50,6 +54,9 @@ import type {
   Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_DeliveryId,
   Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_DiagnosticConfig,
   Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_DiagnosticConfigJson,
+  Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_InvalidHeaderReason,
+  Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_InvalidNotification,
+  Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_InvalidPendingRow,
   Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_Offset,
   Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_Options,
   Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_Payload,
@@ -190,6 +197,16 @@ const deliveryRetryMaxMilliseconds: Worker_DurableObjects_DeliveryOutbox_Deliver
  * @since 2.4.0
  */
 const missingServerErrorName: Worker_DurableObjects_DeliveryOutbox_MissingServerErrorName = 'DeliveryOutboxMissingServerError';
+
+/**
+ * Worker - Durable Objects - Delivery Outbox - Invalid Header Error Name.
+ *
+ * Marks stored or incoming notifications whose ntfy HTTP headers cannot be
+ * sent so the outbox discards them immediately instead of retrying.
+ *
+ * @since 2.8.1
+ */
+const invalidHeaderErrorName: Worker_DurableObjects_DeliveryOutbox_InvalidHeaderErrorName = 'DeliveryOutboxInvalidHeaderError';
 
 /**
  * Worker - Durable Objects - Delivery Outbox - Attachment Chunk Bytes.
@@ -382,6 +399,48 @@ class Runner extends DurableObject<Worker_DurableObjects_DeliveryOutbox_Runner_E
       hasAttachment: options['attachment'] !== undefined,
     };
     const payloadJson: Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_PayloadJson = JSON.stringify(payload);
+    const invalidHeaderReason: Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_InvalidHeaderReason = NtfyClient.validateDeliveryHeaders({
+      messages: options['messages'],
+      hasAttachment: options['attachment'] !== undefined,
+      ...((options['visitorIp'] !== undefined) ? { visitorIp: options['visitorIp'] } : {}),
+      ...((options['filename'] !== undefined) ? { filename: options['filename'] } : {}),
+      ...((options['attachmentTitle'] !== undefined) ? { attachmentTitle: options['attachmentTitle'] } : {}),
+      ...((options['attachmentPriority'] !== undefined) ? { attachmentPriority: options['attachmentPriority'] } : {}),
+      ...((options['attachmentTags'] !== undefined) ? { attachmentTags: options['attachmentTags'] } : {}),
+      ...((options['attachmentMessage'] !== undefined) ? { attachmentMessage: options['attachmentMessage'] } : {}),
+    });
+
+    if (invalidHeaderReason !== undefined) {
+      const invalidNotification: Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_InvalidNotification = {
+        position: 0,
+        deliveryId,
+        payload: payloadJson,
+        attemptCount: 0,
+        diagnosticConfig: diagnosticConfigJson,
+        createdAt: Date.now(),
+      };
+
+      console.info(JSON.stringify({
+        debug: 'delivery_outbox_discarded',
+        deliveryId,
+        classification: 'permanent',
+        reason: invalidHeaderReason,
+        httpStatus: null,
+        attemptCount: 0,
+        ageMilliseconds: 0,
+      }));
+
+      await this.#sendDiscardDiagnostic(invalidNotification, invalidHeaderReason, null, 0, 0);
+
+      const invalidPendingRow: Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_InvalidPendingRow = this['ctx']['storage']['sql'].exec<Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_InvalidPendingRow>('SELECT COUNT(*) AS pending FROM notifications').one();
+
+      return {
+        deliveryId,
+        state: 'discarded',
+        pending: invalidPendingRow['pending'],
+      };
+    }
+
     const attachmentBytes: Worker_DurableObjects_DeliveryOutbox_Runner_Enqueue_AttachmentBytes = (options['attachment'] === undefined) ? undefined : new Uint8Array(options['attachment']);
 
     this['ctx']['storage'].transactionSync(() => {
@@ -725,9 +784,28 @@ class Runner extends DurableObject<Worker_DurableObjects_DeliveryOutbox_Runner_E
     const completedStages: Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_CompletedStages = this.#readCompletedStages(notification['deliveryId']);
     const resolved: Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_Resolved = this.#resolveServers(payload);
     const attachmentTitle: Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_AttachmentTitle = NtfyClient.readStoredTitle(payload['attachmentTitle'], payload['attachmentHeaders']);
+    const messages: Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_Messages = payload['messages'].map((storedMessage) => NtfyClient.readStoredMessage(storedMessage));
+    const invalidHeaderReason: Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_InvalidHeaderReason = NtfyClient.validateDeliveryHeaders({
+      messages,
+      hasAttachment: attachment !== undefined,
+      ...((payload['visitorIp'] !== undefined) ? { visitorIp: payload['visitorIp'] } : {}),
+      ...((payload['filename'] !== undefined) ? { filename: payload['filename'] } : {}),
+      ...((attachmentTitle !== undefined) ? { attachmentTitle } : {}),
+      ...((payload['attachmentPriority'] !== undefined) ? { attachmentPriority: payload['attachmentPriority'] } : {}),
+      ...((payload['attachmentTags'] !== undefined) ? { attachmentTags: payload['attachmentTags'] } : {}),
+      ...((payload['attachmentMessage'] !== undefined) ? { attachmentMessage: payload['attachmentMessage'] } : {}),
+    });
+
+    if (invalidHeaderReason !== undefined) {
+      const invalidHeaderError: Worker_DurableObjects_DeliveryOutbox_Runner_Attempt_InvalidHeaderError = new Error(invalidHeaderReason);
+
+      Reflect.set(invalidHeaderError, 'name', invalidHeaderErrorName);
+
+      throw invalidHeaderError;
+    }
 
     return await send({
-      messages: payload['messages'].map((storedMessage) => NtfyClient.readStoredMessage(storedMessage)),
+      messages,
       servers: resolved['servers'],
       primaryServer: resolved['primaryServer'],
       topic: payload['topic'],
@@ -863,7 +941,10 @@ class Runner extends DurableObject<Worker_DurableObjects_DeliveryOutbox_Runner_E
       err instanceof SyntaxError
       || (
         err instanceof Error
-        && err.name === missingServerErrorName
+        && (
+          err.name === missingServerErrorName
+          || err.name === invalidHeaderErrorName
+        )
       )
     ) ? 'permanent' : 'transient';
     let reason: Worker_DurableObjects_DeliveryOutbox_Runner_HandleError_Reason = 'Unknown delivery outbox error';

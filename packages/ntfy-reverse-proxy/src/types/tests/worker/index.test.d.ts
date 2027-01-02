@@ -117,6 +117,19 @@ export type Tests_Worker_Index_CreateWorker_Returns500ForARequestWhenTheConfigIs
 export type Tests_Worker_Index_CreateWorker_Returns500ForARequestWhenTheConfigIsInvalid_Body = Record<string, unknown>;
 
 /**
+ * Tests - Worker - Index - Create Worker - Routes Inbound Email By SMTP Envelope Recipient Rather Than The Visible To Header.
+ *
+ * @since 2.8.1
+ */
+export type Tests_Worker_Index_CreateWorker_RoutesInboundEmailBySMTPEnvelopeRecipientRatherThanTheVisibleToHeader_MockFetch = ReturnType<typeof vi['fn']>;
+
+export type Tests_Worker_Index_CreateWorker_RoutesInboundEmailBySMTPEnvelopeRecipientRatherThanTheVisibleToHeader_Worker = Worker_Index_CreateWorker_Returns & {};
+
+export type Tests_Worker_Index_CreateWorker_RoutesInboundEmailBySMTPEnvelopeRecipientRatherThanTheVisibleToHeader_BccEmail = string;
+
+export type Tests_Worker_Index_CreateWorker_RoutesInboundEmailBySMTPEnvelopeRecipientRatherThanTheVisibleToHeader_SpoofedHeaderEmail = string;
+
+/**
  * Tests - Worker - Index - Handle Email - Accepts Email From Authorized Sender.
  *
  * @since 2.0.0

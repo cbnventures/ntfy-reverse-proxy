@@ -32,6 +32,17 @@ import type {
   Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsARowWhoseConfiguredServerIsMissing_Outbox,
   Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsARowWhoseConfiguredServerIsMissing_Result,
   Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsARowWhoseConfiguredServerIsMissing_Rows,
+  Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsInvalidNotificationHeadersBeforeQueueingSoLaterRowsDeliver_GoodResult,
+  Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsInvalidNotificationHeadersBeforeQueueingSoLaterRowsDeliver_InvalidResult,
+  Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsInvalidNotificationHeadersBeforeQueueingSoLaterRowsDeliver_MockFetch,
+  Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsInvalidNotificationHeadersBeforeQueueingSoLaterRowsDeliver_Outbox,
+  Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsNonLatin1AttachmentHeadersBeforeQueueing_Attachment,
+  Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsNonLatin1AttachmentHeadersBeforeQueueing_MockFetch,
+  Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsNonLatin1AttachmentHeadersBeforeQueueing_Outbox,
+  Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsNonLatin1AttachmentHeadersBeforeQueueing_Result,
+  Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsPreExistingStoredRowsWithInvalidHeadersOnDrain_MockFetch,
+  Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsPreExistingStoredRowsWithInvalidHeadersOnDrain_Outbox,
+  Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsPreExistingStoredRowsWithInvalidHeadersOnDrain_Result,
   Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_PreservesAttachmentMetadataAcrossAlarmRetries_Attachment,
   Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_PreservesAttachmentMetadataAcrossAlarmRetries_MockFetch,
   Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_PreservesAttachmentMetadataAcrossAlarmRetries_Outbox,
@@ -954,6 +965,146 @@ describe('DeliveryOutbox', () => {
     }));
 
     expect(storageRunner.query('SELECT delivery_id FROM notifications')).toHaveLength(0);
+
+    storageRunner.close();
+
+    return;
+  });
+
+  /**
+   * Tests - Worker - Durable Objects - Delivery Outbox.
+   *
+   * @since 2.8.1
+   */
+  it('discards invalid notification headers before queueing so later rows deliver', async () => {
+    const storageRunner: Tests_Worker_DurableObjects_DeliveryOutbox_StorageRunner = createStorageRunner();
+    const outbox: Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsInvalidNotificationHeadersBeforeQueueingSoLaterRowsDeliver_Outbox = createDeliveryOutbox(storageRunner);
+    const mockFetch: Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsInvalidNotificationHeadersBeforeQueueingSoLaterRowsDeliver_MockFetch = vi.fn()
+      .mockResolvedValueOnce(new Response('diagnostic sent', { status: 200 }))
+      .mockResolvedValueOnce(new Response('ok', { status: 200 }));
+
+    vi.stubGlobal('fetch', mockFetch);
+
+    const invalidResult: Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsInvalidNotificationHeadersBeforeQueueingSoLaterRowsDeliver_InvalidResult = await outbox.enqueue({
+      ...createOptions('bad-header', 'delivery-errors'),
+      messages: [{
+        body: 'bad',
+        title: [
+          'Alert',
+          'Injected',
+        ].join('\r\n'),
+      }],
+    });
+    const goodResult: Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsInvalidNotificationHeadersBeforeQueueingSoLaterRowsDeliver_GoodResult = await outbox.enqueue(createOptions('good-after'));
+
+    expect(invalidResult['state']).toBe('discarded');
+
+    expect(invalidResult['pending']).toBe(0);
+
+    expect(goodResult['state']).toBe('delivered');
+
+    expect(storageRunner.query('SELECT delivery_id FROM notifications')).toHaveLength(0);
+
+    expect(await storageRunner.getAlarm()).toBeNull();
+
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+
+    expect(mockFetch).toHaveBeenNthCalledWith(1, 'https://ntfy.example.com/delivery-errors', expect.objectContaining({
+      method: 'PUT',
+    }));
+
+    expect(mockFetch).toHaveBeenNthCalledWith(2, 'https://ntfy.example.com/alerts', expect.objectContaining({
+      method: 'POST',
+      body: 'good-after',
+    }));
+
+    storageRunner.close();
+
+    return;
+  });
+
+  /**
+   * Tests - Worker - Durable Objects - Delivery Outbox.
+   *
+   * @since 2.8.1
+   */
+  it('discards non-Latin1 attachment headers before queueing', async () => {
+    const storageRunner: Tests_Worker_DurableObjects_DeliveryOutbox_StorageRunner = createStorageRunner();
+    const outbox: Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsNonLatin1AttachmentHeadersBeforeQueueing_Outbox = createDeliveryOutbox(storageRunner);
+    const mockFetch: Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsNonLatin1AttachmentHeadersBeforeQueueing_MockFetch = vi.fn().mockResolvedValue(new Response('ok', { status: 200 }));
+
+    vi.stubGlobal('fetch', mockFetch);
+
+    const attachment: Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsNonLatin1AttachmentHeadersBeforeQueueing_Attachment = new TextEncoder().encode('{"ok":true}').buffer as ArrayBuffer;
+    const result: Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsNonLatin1AttachmentHeadersBeforeQueueing_Result = await outbox.enqueue({
+      ...createOptions('unused'),
+      messages: [],
+      attachment,
+      filename: 'report.json',
+      attachmentTitle: 'Alert 🚨',
+    });
+
+    expect(result['state']).toBe('discarded');
+
+    expect(result['pending']).toBe(0);
+
+    expect(storageRunner.query('SELECT delivery_id FROM notifications')).toHaveLength(0);
+
+    expect(await storageRunner.getAlarm()).toBeNull();
+
+    expect(mockFetch).not.toHaveBeenCalled();
+
+    storageRunner.close();
+
+    return;
+  });
+
+  /**
+   * Tests - Worker - Durable Objects - Delivery Outbox.
+   *
+   * @since 2.8.1
+   */
+  it('discards pre existing stored rows with invalid headers on drain', async () => {
+    const storageRunner: Tests_Worker_DurableObjects_DeliveryOutbox_StorageRunner = createStorageRunner();
+    const outbox: Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsPreExistingStoredRowsWithInvalidHeadersOnDrain_Outbox = createDeliveryOutbox(storageRunner);
+    const mockFetch: Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsPreExistingStoredRowsWithInvalidHeadersOnDrain_MockFetch = vi.fn().mockResolvedValue(new Response('ok', { status: 200 }));
+
+    vi.stubGlobal('fetch', mockFetch);
+
+    storageRunner.createState()['storage']['sql'].exec(
+      'INSERT INTO notifications (delivery_id, payload, attempt_count, diagnostic_config, created_at) VALUES (?, ?, ?, ?, ?)',
+      'legacy-bad-header',
+      JSON.stringify({
+        messages: [{
+          body: 'legacy',
+          title: [
+            'Bad',
+            'Legacy',
+          ].join('\r\n'),
+        }],
+        serverNames: ['primary'],
+        primaryServerName: 'primary',
+        topic: 'alerts',
+        mode: 'send-once',
+        hasAttachment: false,
+      }),
+      0,
+      null,
+      Date.now(),
+    );
+
+    const result: Tests_Worker_DurableObjects_DeliveryOutbox_DeliveryOutbox_DiscardsPreExistingStoredRowsWithInvalidHeadersOnDrain_Result = await outbox.enqueue(createOptions('good-after-legacy'));
+
+    expect(result['state']).toBe('delivered');
+
+    expect(storageRunner.query('SELECT delivery_id FROM notifications')).toHaveLength(0);
+
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+
+    expect(mockFetch).toHaveBeenCalledWith('https://ntfy.example.com/alerts', expect.objectContaining({
+      method: 'POST',
+      body: 'good-after-legacy',
+    }));
 
     storageRunner.close();
 

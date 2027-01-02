@@ -30,6 +30,10 @@ import type {
   Tests_Worker_Index_CreateWorker_Returns500ForARequestWhenTheConfigIsInvalid_Request,
   Tests_Worker_Index_CreateWorker_Returns500ForARequestWhenTheConfigIsInvalid_Response,
   Tests_Worker_Index_CreateWorker_Returns500ForARequestWhenTheConfigIsInvalid_Worker,
+  Tests_Worker_Index_CreateWorker_RoutesInboundEmailBySMTPEnvelopeRecipientRatherThanTheVisibleToHeader_BccEmail,
+  Tests_Worker_Index_CreateWorker_RoutesInboundEmailBySMTPEnvelopeRecipientRatherThanTheVisibleToHeader_MockFetch,
+  Tests_Worker_Index_CreateWorker_RoutesInboundEmailBySMTPEnvelopeRecipientRatherThanTheVisibleToHeader_SpoofedHeaderEmail,
+  Tests_Worker_Index_CreateWorker_RoutesInboundEmailBySMTPEnvelopeRecipientRatherThanTheVisibleToHeader_Worker,
   Tests_Worker_Index_Env,
   Tests_Worker_Index_HandleEmail_AcceptsEmailFromAuthorizedSender_MockFetch,
   Tests_Worker_Index_HandleEmail_AcceptsEmailFromAuthorizedSender_RawEmail,
@@ -759,6 +763,74 @@ describe('createWorker', () => {
     return;
   });
 
+  /**
+   * Tests - Worker.
+   *
+   * @since 2.8.1
+   */
+  it('routes inbound email by SMTP envelope recipient rather than the visible To header', async () => {
+    const mockFetch: Tests_Worker_Index_CreateWorker_RoutesInboundEmailBySMTPEnvelopeRecipientRatherThanTheVisibleToHeader_MockFetch = vi.fn().mockResolvedValue(new Response('ok', { status: 200 }));
+
+    vi.stubGlobal('fetch', mockFetch);
+
+    const worker: Tests_Worker_Index_CreateWorker_RoutesInboundEmailBySMTPEnvelopeRecipientRatherThanTheVisibleToHeader_Worker = createWorker(mockEmailConfig);
+    const bccEmail: Tests_Worker_Index_CreateWorker_RoutesInboundEmailBySMTPEnvelopeRecipientRatherThanTheVisibleToHeader_BccEmail = [
+      'From: sender@example.com',
+      'To: mailing-list@example.com',
+      'Subject: BCC Alert',
+      'Content-Type: text/plain',
+      '',
+      'Routed via envelope recipient.',
+    ].join('\r\n');
+
+    await worker.email({
+      from: 'sender@example.com',
+      to: 'pfsense@ntfy.example.com',
+      headers: new Headers(),
+      raw: new Blob([bccEmail]).stream(),
+    }, env);
+
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+
+    const spoofedHeaderEmail: Tests_Worker_Index_CreateWorker_RoutesInboundEmailBySMTPEnvelopeRecipientRatherThanTheVisibleToHeader_SpoofedHeaderEmail = [
+      'From: sender@example.com',
+      'To: pfsense@ntfy.example.com',
+      'Subject: Spoofed Visible To',
+      'Content-Type: text/plain',
+      '',
+      'Envelope recipient is unknown.',
+    ].join('\r\n');
+
+    await worker.email({
+      from: 'sender@example.com',
+      to: 'unknown@ntfy.example.com',
+      headers: new Headers(),
+      raw: new Blob([spoofedHeaderEmail]).stream(),
+    }, env);
+
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+
+    await worker.email({
+      from: 'sender@example.com',
+      to: '  <PFSENSE@ntfy.example.com>  ',
+      headers: new Headers(),
+      raw: new Blob([bccEmail]).stream(),
+    }, env);
+
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+
+    await worker.email({
+      from: 'sender@example.com',
+      to: 'pfsense',
+      headers: new Headers(),
+      raw: new Blob([bccEmail]).stream(),
+    }, env);
+
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+
+    return;
+  });
+
   return;
 });
 
@@ -901,6 +973,21 @@ describe('handleRequest', () => {
     const putBody: Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_PutBody = new TextDecoder('utf-8').decode(putInit['body'] as ArrayBuffer);
 
     expect(putBody).toBe('{"panel":"armed","ok":true}');
+
+    const invalidRequest: Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_Request = new Request(request['url'], {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: 'Diagnostic summary 📋',
+        attachment: 'Diagnostic snapshot',
+        filename: 'diagnostics.txt',
+      }),
+    });
+    const invalidResponse: Tests_Worker_Index_HandleRequest_SendsAttachmentOnlyNtfyJSONAsSinglePUTEvenWithVisitorInfoEnabled_Response = await handleRequest(invalidRequest, config, undefined, outbox);
+
+    expect(invalidResponse['status']).toBe(422);
+
+    expect(mockFetch).toHaveBeenCalledOnce();
 
     return;
   });
@@ -1709,7 +1796,7 @@ describe('handleEmail', () => {
       'This is a test email body.',
     ].join('\r\n');
 
-    await handleEmail(rawEmail, 'sender@example.com', mockEmailConfig, undefined, outbox);
+    await handleEmail(rawEmail, 'sender@example.com', 'pfsense@ntfy.example.com', mockEmailConfig, undefined, outbox);
 
     expect(mockFetch).toHaveBeenCalled();
 
@@ -1735,7 +1822,7 @@ describe('handleEmail', () => {
       'Body.',
     ].join('\r\n');
 
-    await handleEmail(rawEmail, 'sender@example.com', mockEmailConfig, undefined, outbox);
+    await handleEmail(rawEmail, 'sender@example.com', 'unknown@ntfy.example.com', mockEmailConfig, undefined, outbox);
 
     expect(mockFetch).not.toHaveBeenCalled();
 
@@ -1761,7 +1848,7 @@ describe('handleEmail', () => {
       'Email from anyone.',
     ].join('\r\n');
 
-    await handleEmail(rawEmail, 'anyone@anywhere.com', mockEmailConfig, undefined, outbox);
+    await handleEmail(rawEmail, 'anyone@anywhere.com', 'pfsense@ntfy.example.com', mockEmailConfig, undefined, outbox);
 
     expect(mockFetch).toHaveBeenCalled();
 
@@ -1787,7 +1874,7 @@ describe('handleEmail', () => {
       'Should be rejected.',
     ].join('\r\n');
 
-    await handleEmail(rawEmail, 'untrusted@example.com', mockEmailConfigWithAllowedFrom, undefined, outbox);
+    await handleEmail(rawEmail, 'untrusted@example.com', 'restricted@ntfy.example.com', mockEmailConfigWithAllowedFrom, undefined, outbox);
 
     expect(mockFetch).not.toHaveBeenCalled();
 
@@ -1813,7 +1900,7 @@ describe('handleEmail', () => {
       'Should be accepted.',
     ].join('\r\n');
 
-    await handleEmail(rawEmail, 'trusted@example.com', mockEmailConfigWithAllowedFrom, undefined, outbox);
+    await handleEmail(rawEmail, 'trusted@example.com', 'restricted@ntfy.example.com', mockEmailConfigWithAllowedFrom, undefined, outbox);
 
     expect(mockFetch).toHaveBeenCalled();
 
@@ -1839,7 +1926,7 @@ describe('handleEmail', () => {
       'This is a test email body.',
     ].join('\r\n');
 
-    await handleEmail(rawEmail, 'sender@example.com', mockEmailConfigWithErrorTopicAndErrorEvents, undefined, outbox);
+    await handleEmail(rawEmail, 'sender@example.com', 'email-filtered@ntfy.example.com', mockEmailConfigWithErrorTopicAndErrorEvents, undefined, outbox);
 
     expect(mockFetch).not.toHaveBeenCalled();
 
@@ -1881,7 +1968,7 @@ describe('handleEmail', () => {
       'Should be reported.',
     ].join('\r\n');
 
-    await handleEmail(rawEmail, 'untrusted@example.com', config, undefined, outbox);
+    await handleEmail(rawEmail, 'untrusted@example.com', 'restricted@ntfy.example.com', config, undefined, outbox);
 
     const calledUrls: Tests_Worker_Index_HandleEmail_ReportsARejectedSenderToTheErrorTopic_CalledUrls = mockFetch.mock.calls.map((call) => String(call[0]));
 
@@ -1925,7 +2012,7 @@ describe('handleEmail', () => {
       'Plain text the Statuspage interpreter cannot read.',
     ].join('\r\n');
 
-    await handleEmail(rawEmail, 'sender@example.com', config, undefined, outbox);
+    await handleEmail(rawEmail, 'sender@example.com', 'status@ntfy.example.com', config, undefined, outbox);
 
     const calledUrls: Tests_Worker_Index_HandleEmail_ReportsAnInterpreterFailureToTheErrorTopicWithoutSendingTheEmail_CalledUrls = mockFetch.mock.calls.map((call) => String(call[0]));
 
@@ -1955,7 +2042,7 @@ describe('handleEmail', () => {
       'Gateway WAN is down',
     ].join('\r\n');
 
-    await expect(handleEmail(rawEmail, 'sender@example.com', mockEmailConfig, undefined, failingOutbox)).resolves.toBeUndefined();
+    await expect(handleEmail(rawEmail, 'sender@example.com', 'pfsense@ntfy.example.com', mockEmailConfig, undefined, failingOutbox)).resolves.toBeUndefined();
 
     expect(infoSpy).toHaveBeenCalledWith(JSON.stringify({
       debug: 'fatal_email_error',

@@ -20,7 +20,13 @@ import type {
  * @since 2.0.0
  */
 function route(routeType: Worker_Pipeline_Route_RouteType, identifier: Worker_Pipeline_Route_Identifier, config: Worker_Pipeline_Route_Config): Worker_Pipeline_Route_Returns {
-  const context: Worker_Pipeline_Route_Context = config['contexts'].find((ctx) => ctx['type'] === routeType && ctx['id'] === identifier);
+  const context: Worker_Pipeline_Route_Context = config['contexts'].find((ctx) => {
+    if (ctx['type'] !== routeType) {
+      return false;
+    }
+
+    return (routeType === 'email') ? ctx['id'].toLowerCase() === identifier.toLowerCase() : ctx['id'] === identifier;
+  });
 
   if (context === undefined) {
     return {

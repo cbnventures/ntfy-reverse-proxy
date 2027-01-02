@@ -1,5 +1,8 @@
+import { Runner as NtfyClient } from '../ntfy-client.js';
+
 import type {
   Worker_Pipeline_Deliver_ContextId,
+  Worker_Pipeline_Deliver_Deliver_InvalidHeaderReason,
   Worker_Pipeline_Deliver_Deliver_ServerNames,
   Worker_Pipeline_Deliver_EnqueueInput,
   Worker_Pipeline_Deliver_Options,
@@ -7,6 +10,15 @@ import type {
   Worker_Pipeline_Deliver_Returns,
   Worker_Pipeline_Deliver_Stub,
 } from '../../types/worker/pipeline/deliver.d.ts';
+
+/**
+ * Worker - Pipeline - Deliver - Invalid Delivery Header Error.
+ *
+ * Identifies a client notification that cannot be represented as ntfy headers.
+ *
+ * @since 2.8.1
+ */
+class InvalidDeliveryHeaderError extends Error {}
 
 /**
  * Worker - Pipeline - Deliver - Deliver.
@@ -23,6 +35,15 @@ import type {
  * @since 2.2.1
  */
 async function deliver(contextId: Worker_Pipeline_Deliver_ContextId, outbox: Worker_Pipeline_Deliver_Outbox, options: Worker_Pipeline_Deliver_Options): Worker_Pipeline_Deliver_Returns {
+  const invalidHeaderReason: Worker_Pipeline_Deliver_Deliver_InvalidHeaderReason = NtfyClient.validateDeliveryHeaders({
+    ...options,
+    hasAttachment: options['attachment'] !== undefined,
+  });
+
+  if (invalidHeaderReason !== undefined) {
+    throw new InvalidDeliveryHeaderError(invalidHeaderReason);
+  }
+
   const stub: Worker_Pipeline_Deliver_Stub = outbox.getByName(contextId);
   const serverNames: Worker_Pipeline_Deliver_Deliver_ServerNames = options['servers'].map((server) => server['name']);
   const enqueueInput: Worker_Pipeline_Deliver_EnqueueInput = {
@@ -48,4 +69,5 @@ async function deliver(contextId: Worker_Pipeline_Deliver_ContextId, outbox: Wor
 
 export {
   deliver,
+  InvalidDeliveryHeaderError,
 };
