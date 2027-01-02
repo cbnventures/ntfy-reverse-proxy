@@ -12,9 +12,10 @@ import type {
 } from '../../types/worker/pipeline/deliver.d.ts';
 
 /**
- * Worker - Pipeline - Deliver - Invalid Delivery Header Error.
+ * Worker - Pipeline - Deliver.
  *
- * Identifies a client notification that cannot be represented as ntfy headers.
+ * Identifies a client notification that cannot be represented as ntfy headers
+ * so the handler can reject it before enqueueing into the delivery outbox.
  *
  * @since 2.8.1
  */

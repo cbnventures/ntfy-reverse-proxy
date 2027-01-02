@@ -344,7 +344,10 @@ export class Runner {
         const charCode: Worker_NtfyClient_Runner_ValidateHeaderRecord_CharCode = value.charCodeAt(index);
 
         if (
-          (charCode < 32 && charCode !== 9)
+          (
+            charCode < 32
+            && charCode !== 9
+          )
           || charCode === 127
           || charCode > 255
         ) {
